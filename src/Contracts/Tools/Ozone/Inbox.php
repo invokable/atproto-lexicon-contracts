@@ -18,10 +18,13 @@ use Revolution\AtProto\Lexicon\Attributes\Union;
 
 interface Inbox
 {
+    public const ackPushNotifications = 'tools.ozone.inbox.ackPushNotifications';
     public const appealActionedSubject = 'tools.ozone.inbox.appealActionedSubject';
+    public const claimPushNotifications = 'tools.ozone.inbox.claimPushNotifications';
     public const getAccountStatus = 'tools.ozone.inbox.getAccountStatus';
     public const getActionedSubject = 'tools.ozone.inbox.getActionedSubject';
     public const getNotificationPreferences = 'tools.ozone.inbox.getNotificationPreferences';
+    public const getPushPreference = 'tools.ozone.inbox.getPushPreference';
     public const getReport = 'tools.ozone.inbox.getReport';
     public const getUnreadCount = 'tools.ozone.inbox.getUnreadCount';
     public const listActionedSubjects = 'tools.ozone.inbox.listActionedSubjects';
@@ -29,6 +32,16 @@ interface Inbox
     public const listReports = 'tools.ozone.inbox.listReports';
     public const putNotificationPreferences = 'tools.ozone.inbox.putNotificationPreferences';
     public const updateSeen = 'tools.ozone.inbox.updateSeen';
+
+    /**
+     * tools.ozone.inbox.ackPushNotifications.
+     *
+     * @return array{acknowledged: array}
+     *
+     * @link https://docs.bsky.app/docs/api/tools-ozone-inbox-ack-push-notifications
+     */
+    #[Post, NSID(self::ackPushNotifications)]
+    public function ackPushNotifications(#[Ref('tools.ozone.inbox.ackPushNotifications#item')] array $items);
 
     /**
      * Appeal a moderation action affecting the user's account or content.
@@ -39,6 +52,16 @@ interface Inbox
      */
     #[Post, NSID(self::appealActionedSubject)]
     public function appealActionedSubject(#[Union(['com.atproto.admin.defs#repoRef', 'com.atproto.repo.strongRef'])] array $subject, #[Union(['#actionRef', '#labelRef', '#takedownRef'])] ?array $action = null, ?string $reason = null, #[Ref('com.atproto.moderation.createReport#modTool')] ?array $modTool = null);
+
+    /**
+     * tools.ozone.inbox.claimPushNotifications.
+     *
+     * @return array{processed: int, expired: int, suppressed: int, notifications: array{id: int, leaseToken: string, recipientDid: string, reason: string, category: string, target: array, createdAt: string}[]}
+     *
+     * @link https://docs.bsky.app/docs/api/tools-ozone-inbox-claim-push-notifications
+     */
+    #[Post, NSID(self::claimPushNotifications)]
+    public function claimPushNotifications(?int $limit = 50);
 
     /**
      * Get the authenticated account's current standing with this moderation service.
@@ -71,9 +94,19 @@ interface Inbox
     public function getNotificationPreferences(#[Format('did')] ?string $did = null);
 
     /**
+     * tools.ozone.inbox.getPushPreference.
+     *
+     * @return array{enabled: bool}
+     *
+     * @link https://docs.bsky.app/docs/api/tools-ozone-inbox-get-push-preference
+     */
+    #[Get, NSID(self::getPushPreference)]
+    public function getPushPreference(#[Format('did')] string $recipientDid, string $category);
+
+    /**
      * Get a moderation report submitted by the authenticated account to this moderation service.
      *
-     * @return array{report: array{src: string, id: int, reasonType: string, reason: string, subject: array, record: mixed, status: string, createdAt: string, updatedAt: string}, resolution: array{outcome: string, actionTaken: string, scope: string, resolvedAt: string}}
+     * @return array{report: array{src: string, id: int, reasonType: string, reason: string, subject: array, record: mixed, accountStatus: array, subjectStatus: array, status: string, createdAt: string, updatedAt: string}, resolution: array{outcome: string, actionTaken: string, scope: string, resolvedAt: string}}
      *
      * @link https://docs.bsky.app/docs/api/tools-ozone-inbox-get-report
      */
