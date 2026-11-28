@@ -16,9 +16,6 @@ use Revolution\AtProto\Lexicon\Attributes\Post;
 
 interface Unspecced
 {
-    public const getAtmosphereApps = 'app.bsky.unspecced.getAtmosphereApps';
-    public const getAtmosphereExploreTab = 'app.bsky.unspecced.getAtmosphereExploreTab';
-    public const getAtmosphereTimeline = 'app.bsky.unspecced.getAtmosphereTimeline';
     public const getOnboardingSuggestedStarterPacks = 'app.bsky.unspecced.getOnboardingSuggestedStarterPacks';
     public const getOnboardingSuggestedStarterPacksSkeleton = 'app.bsky.unspecced.getOnboardingSuggestedStarterPacksSkeleton';
     public const getSuggestedFeeds = 'app.bsky.unspecced.getSuggestedFeeds';
@@ -26,7 +23,11 @@ interface Unspecced
     public const getSuggestedStarterPacks = 'app.bsky.unspecced.getSuggestedStarterPacks';
     public const getSuggestedStarterPacksSkeleton = 'app.bsky.unspecced.getSuggestedStarterPacksSkeleton';
     public const getAgeAssuranceState = 'app.bsky.unspecced.getAgeAssuranceState';
+    public const getAtmosphereApps = 'app.bsky.unspecced.getAtmosphereApps';
     public const getAtmosphereExploreArticleRecommendations = 'app.bsky.unspecced.getAtmosphereExploreArticleRecommendations';
+    public const getAtmosphereExploreTab = 'app.bsky.unspecced.getAtmosphereExploreTab';
+    public const getAtmosphereTimeline = 'app.bsky.unspecced.getAtmosphereTimeline';
+    public const getAtmosphereTimelineV2 = 'app.bsky.unspecced.getAtmosphereTimelineV2';
     public const getConfig = 'app.bsky.unspecced.getConfig';
     public const getOnboardingSuggestedUsersSkeleton = 'app.bsky.unspecced.getOnboardingSuggestedUsersSkeleton';
     public const getPopularFeedGenerators = 'app.bsky.unspecced.getPopularFeedGenerators';
@@ -50,36 +51,6 @@ interface Unspecced
     public const searchActorsSkeleton = 'app.bsky.unspecced.searchActorsSkeleton';
     public const searchPostsSkeleton = 'app.bsky.unspecced.searchPostsSkeleton';
     public const searchStarterPacksSkeleton = 'app.bsky.unspecced.searchStarterPacksSkeleton';
-
-    /**
-     * Get curated Atmosphere apps. Authentication is optional; authenticated requests include viewer-specific profile state and known followers.
-     *
-     * @return array{apps: array{id: string, title: string, description: string, logo: string, banner: string, url: string, category: string, profile: array}[]}
-     *
-     * @link https://docs.bsky.app/docs/api/app-bsky-unspecced-get-atmosphere-apps
-     */
-    #[Get, NSID(self::getAtmosphereApps)]
-    public function getAtmosphereApps(?string $category = null);
-
-    /**
-     * Get Atmosphere Explore content. Articles are recommended when algorithmic recommendations are enabled for the request, and curated otherwise; other sections are curated. Curated content is selected using the x-atproto-bsky-geo-country, x-atproto-bsky-geo-region, and x-atproto-bsky-topics request headers. Authentication is optional; authenticated requests include viewer-specific profile state.
-     *
-     * @return array{announcementBanner: array{id: string, title: string, description: string, url: string, image: string, overlayColor: string, textColor: string}, articles: array{items: array, recIdStr: string}, publications: array{items: array, recIdStr: string}, photos: array{items: array, recIdStr: string}, livestreams: array{items: array, recIdStr: string}, apps: array{id: string, title: string, description: string, logo: string, backgroundImage: string, overlayColor: string, textColor: string, url: string, category: string, profile: array}[]}
-     *
-     * @link https://docs.bsky.app/docs/api/app-bsky-unspecced-get-atmosphere-explore-tab
-     */
-    #[Get, NSID(self::getAtmosphereExploreTab)]
-    public function getAtmosphereExploreTab(#[Format('language')] ?array $langs = null);
-
-    /**
-     * Get the authenticated viewer's Atmosphere activity timeline. Grouping and related activity are limited to the returned page.
-     *
-     * @return array{cursor: string, feed: array}
-     *
-     * @link https://docs.bsky.app/docs/api/app-bsky-unspecced-get-atmosphere-timeline
-     */
-    #[Get, NSID(self::getAtmosphereTimeline)]
-    public function getAtmosphereTimeline(?string $cursor = null);
 
     /**
      * Get a list of suggested starterpacks for onboarding.
@@ -152,6 +123,16 @@ interface Unspecced
     public function getAgeAssuranceState();
 
     /**
+     * Get curated Atmosphere apps. Authentication is optional; authenticated requests include viewer-specific profile state and known followers.
+     *
+     * @return array{apps: array{id: string, title: string, description: string, logo: string, banner: string, url: string, category: string, profile: array}[]}
+     *
+     * @link https://docs.bsky.app/docs/api/app-bsky-unspecced-get-atmosphere-apps
+     */
+    #[Get, NSID(self::getAtmosphereApps)]
+    public function getAtmosphereApps(?string $category = null);
+
+    /**
      * Get a skeleton of recommended Atmosphere Explore articles. Intended to be called and hydrated by app.bsky.unspecced.getAtmosphereExploreTab.
      *
      * @return array{articles: array{uri: string}[], recIdStr: string}
@@ -160,6 +141,36 @@ interface Unspecced
      */
     #[Get, NSID(self::getAtmosphereExploreArticleRecommendations)]
     public function getAtmosphereExploreArticleRecommendations(#[Format('did')] ?string $viewer = null, ?int $limit = 25);
+
+    /**
+     * Get Atmosphere Explore content. Articles and photo galleries are recommended when their algorithmic recommendations are enabled for the request, and curated otherwise; other sections are curated. Curated content is selected using the x-atproto-bsky-geo-country, x-atproto-bsky-geo-region, and x-atproto-bsky-topics request headers. Authentication is optional; authenticated requests include viewer-specific profile state.
+     *
+     * @return array{announcementBanner: array{id: string, title: string, description: string, url: string, image: string, overlayColor: string, textColor: string}, articles: array{items: array, recIdStr: string}, publications: array{items: array, recIdStr: string}, photos: array{items: array, recIdStr: string}, livestreams: array{items: array, recIdStr: string}, apps: array{id: string, title: string, description: string, logo: string, backgroundImage: string, overlayColor: string, textColor: string, url: string, category: string, profile: array}[]}
+     *
+     * @link https://docs.bsky.app/docs/api/app-bsky-unspecced-get-atmosphere-explore-tab
+     */
+    #[Get, NSID(self::getAtmosphereExploreTab)]
+    public function getAtmosphereExploreTab(#[Format('language')] ?array $langs = null);
+
+    /**
+     * Get the authenticated viewer's Atmosphere activity timeline. Groups contain visible activities from the returned page.
+     *
+     * @return array{cursor: string, feed: array}
+     *
+     * @link https://docs.bsky.app/docs/api/app-bsky-unspecced-get-atmosphere-timeline
+     */
+    #[Get, NSID(self::getAtmosphereTimeline)]
+    public function getAtmosphereTimeline(?string $cursor = null);
+
+    /**
+     * Get the requesting account's Atmosphere activity timeline, pre-grouped for rendering. Requires auth.
+     *
+     * @return array{cursor: string, feed: array, relatedViews: array}
+     *
+     * @link https://docs.bsky.app/docs/api/app-bsky-unspecced-get-atmosphere-timeline-v2
+     */
+    #[Get, NSID(self::getAtmosphereTimelineV2)]
+    public function getAtmosphereTimelineV2(?string $cursor = null);
 
     /**
      * Get miscellaneous runtime configuration.

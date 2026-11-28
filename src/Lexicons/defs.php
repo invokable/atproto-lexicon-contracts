@@ -4642,6 +4642,56 @@ return array (
       ),
     ),
   ),
+  'com.atproto.server.reserveKemKey' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.server.reserveKemKey',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'procedure',
+        'description' => 'Reserve a KEM key, for use with account creation. Its public key is published as the account\'s #atproto_kem verification method, which is used to establish shared secrets for spaces. Necessary so that a DID PLC operation can be constructed before the account exists. Counterpart to com.atproto.server.reserveSigningKey. Implemented by PDS.',
+        'input' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'properties' => 
+            array (
+              'did' => 
+              array (
+                'type' => 'string',
+                'format' => 'did',
+                'description' => 'The DID to reserve a key for.',
+              ),
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'kemKey',
+            ),
+            'properties' => 
+            array (
+              'kemKey' => 
+              array (
+                'type' => 'string',
+                'description' => 'The public key for the reserved KEM key, in did:key serialization.',
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
   'com.atproto.server.reserveSigningKey' => 
   array (
     'lexicon' => 1,
@@ -7095,6 +7145,88 @@ return array (
       ),
     ),
   ),
+  'tools.ozone.inbox.ackPushNotifications' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'tools.ozone.inbox.ackPushNotifications',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'procedure',
+        'input' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'items',
+            ),
+            'properties' => 
+            array (
+              'items' => 
+              array (
+                'type' => 'array',
+                'minLength' => 1,
+                'maxLength' => 100,
+                'items' => 
+                array (
+                  'type' => 'ref',
+                  'ref' => 'lex:tools.ozone.inbox.ackPushNotifications#item',
+                ),
+              ),
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'acknowledged',
+            ),
+            'properties' => 
+            array (
+              'acknowledged' => 
+              array (
+                'type' => 'array',
+                'items' => 
+                array (
+                  'type' => 'integer',
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      'item' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'id',
+          1 => 'leaseToken',
+        ),
+        'properties' => 
+        array (
+          'id' => 
+          array (
+            'type' => 'integer',
+          ),
+          'leaseToken' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 64,
+          ),
+        ),
+      ),
+    ),
+  ),
   'tools.ozone.inbox.appealActionedSubject' => 
   array (
     'lexicon' => 1,
@@ -7226,6 +7358,140 @@ return array (
         'type' => 'object',
         'properties' => 
         array (
+        ),
+      ),
+    ),
+  ),
+  'tools.ozone.inbox.claimPushNotifications' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'tools.ozone.inbox.claimPushNotifications',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'procedure',
+        'input' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'properties' => 
+            array (
+              'limit' => 
+              array (
+                'type' => 'integer',
+                'minimum' => 1,
+                'maximum' => 100,
+                'default' => 50,
+              ),
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'notifications',
+              1 => 'processed',
+              2 => 'expired',
+              3 => 'suppressed',
+            ),
+            'properties' => 
+            array (
+              'processed' => 
+              array (
+                'type' => 'integer',
+                'minimum' => 0,
+                'maximum' => 100,
+              ),
+              'expired' => 
+              array (
+                'type' => 'integer',
+                'minimum' => 0,
+                'maximum' => 100,
+              ),
+              'suppressed' => 
+              array (
+                'type' => 'integer',
+                'minimum' => 0,
+                'maximum' => 100,
+              ),
+              'notifications' => 
+              array (
+                'type' => 'array',
+                'items' => 
+                array (
+                  'type' => 'ref',
+                  'ref' => 'lex:tools.ozone.inbox.claimPushNotifications#item',
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      'item' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'id',
+          1 => 'leaseToken',
+          2 => 'recipientDid',
+          3 => 'reason',
+          4 => 'target',
+          5 => 'createdAt',
+          6 => 'category',
+        ),
+        'properties' => 
+        array (
+          'id' => 
+          array (
+            'type' => 'integer',
+          ),
+          'leaseToken' => 
+          array (
+            'type' => 'string',
+          ),
+          'recipientDid' => 
+          array (
+            'type' => 'string',
+            'format' => 'did',
+          ),
+          'reason' => 
+          array (
+            'type' => 'string',
+          ),
+          'category' => 
+          array (
+            'type' => 'string',
+            'knownValues' => 
+            array (
+              0 => 'reports',
+              1 => 'account',
+              2 => 'labels',
+            ),
+          ),
+          'target' => 
+          array (
+            'type' => 'union',
+            'refs' => 
+            array (
+              0 => 'lex:tools.ozone.inbox.defs#reportRef',
+              1 => 'lex:tools.ozone.inbox.defs#subjectRef',
+              2 => 'lex:tools.ozone.inbox.defs#standingRef',
+            ),
+          ),
+          'createdAt' => 
+          array (
+            'type' => 'string',
+            'format' => 'datetime',
+          ),
         ),
       ),
     ),
@@ -8038,6 +8304,64 @@ return array (
       ),
     ),
   ),
+  'tools.ozone.inbox.getPushPreference' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'tools.ozone.inbox.getPushPreference',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'query',
+        'parameters' => 
+        array (
+          'type' => 'params',
+          'required' => 
+          array (
+            0 => 'recipientDid',
+            1 => 'category',
+          ),
+          'properties' => 
+          array (
+            'recipientDid' => 
+            array (
+              'type' => 'string',
+              'format' => 'did',
+            ),
+            'category' => 
+            array (
+              'type' => 'string',
+              'enum' => 
+              array (
+                0 => 'reports',
+                1 => 'account',
+                2 => 'labels',
+              ),
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'enabled',
+            ),
+            'properties' => 
+            array (
+              'enabled' => 
+              array (
+                'type' => 'boolean',
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
   'tools.ozone.inbox.getReport' => 
   array (
     'lexicon' => 1,
@@ -8158,6 +8482,18 @@ return array (
             'type' => 'unknown',
             'description' => 'Raw record JSON for the subject, when the subject is a record and the record is available.',
           ),
+          'accountStatus' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:tools.ozone.inbox.getReport#accountStatus',
+            'description' => 'Current status of the reported account or record owner, independent of the report\'s resolution.',
+          ),
+          'subjectStatus' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:tools.ozone.inbox.getReport#recordStatus',
+            'description' => 'Current status of a reported record, when known.',
+          ),
           'status' => 
           array (
             'type' => 'string',
@@ -8176,6 +8512,62 @@ return array (
           array (
             'type' => 'string',
             'format' => 'datetime',
+          ),
+        ),
+      ),
+      'accountStatus' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'enforcement',
+        ),
+        'properties' => 
+        array (
+          'enforcement' => 
+          array (
+            'type' => 'string',
+            'knownValues' => 
+            array (
+              0 => 'none',
+              1 => 'suspended',
+              2 => 'takendown',
+            ),
+            'description' => 'Current enforcement by this moderation service.',
+          ),
+          'hosting' => 
+          array (
+            'type' => 'string',
+            'knownValues' => 
+            array (
+              0 => 'active',
+              1 => 'deleted',
+              2 => 'deactivated',
+              3 => 'suspended',
+              4 => 'takendown',
+            ),
+            'description' => 'Last known account hosting state, omitted when unknown.',
+          ),
+        ),
+      ),
+      'recordStatus' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'takendown',
+        ),
+        'properties' => 
+        array (
+          'takendown' => 
+          array (
+            'type' => 'boolean',
+            'description' => 'Whether this moderation service has taken down the record.',
+          ),
+          'deleted' => 
+          array (
+            'type' => 'boolean',
+            'description' => 'Whether the record has been deleted by its repository, omitted when unknown.',
           ),
         ),
       ),
@@ -9251,18 +9643,6 @@ return array (
               'type' => 'string',
             ),
           ),
-          'accountStats' => 
-          array (
-            'description' => 'Statistics related to the account subject',
-            'type' => 'ref',
-            'ref' => 'lex:tools.ozone.moderation.defs#accountStats',
-          ),
-          'recordsStats' => 
-          array (
-            'description' => 'Statistics related to the record subjects authored by the subject\'s account',
-            'type' => 'ref',
-            'ref' => 'lex:tools.ozone.moderation.defs#recordsStats',
-          ),
           'accountStrike' => 
           array (
             'description' => 'Strike information for the account (account-level only)',
@@ -9335,87 +9715,6 @@ return array (
           array (
             'type' => 'ref',
             'ref' => 'lex:tools.ozone.moderation.defs#recordViewDetail',
-          ),
-        ),
-      ),
-      'accountStats' => 
-      array (
-        'description' => 'Statistics about a particular account subject',
-        'type' => 'object',
-        'properties' => 
-        array (
-          'reportCount' => 
-          array (
-            'description' => 'Total number of reports on the account',
-            'type' => 'integer',
-          ),
-          'appealCount' => 
-          array (
-            'description' => 'Total number of appeals against a moderation action on the account',
-            'type' => 'integer',
-          ),
-          'suspendCount' => 
-          array (
-            'description' => 'Number of times the account was suspended',
-            'type' => 'integer',
-          ),
-          'escalateCount' => 
-          array (
-            'description' => 'Number of times the account was escalated',
-            'type' => 'integer',
-          ),
-          'takedownCount' => 
-          array (
-            'description' => 'Number of times the account was taken down',
-            'type' => 'integer',
-          ),
-        ),
-      ),
-      'recordsStats' => 
-      array (
-        'description' => 'Statistics about a set of record subject items',
-        'type' => 'object',
-        'properties' => 
-        array (
-          'totalReports' => 
-          array (
-            'description' => 'Cumulative sum of the number of reports on the items in the set',
-            'type' => 'integer',
-          ),
-          'reportedCount' => 
-          array (
-            'description' => 'Number of items that were reported at least once',
-            'type' => 'integer',
-          ),
-          'escalatedCount' => 
-          array (
-            'description' => 'Number of items that were escalated at least once',
-            'type' => 'integer',
-          ),
-          'appealedCount' => 
-          array (
-            'description' => 'Number of items that were appealed at least once',
-            'type' => 'integer',
-          ),
-          'subjectCount' => 
-          array (
-            'description' => 'Total number of item in the set',
-            'type' => 'integer',
-          ),
-          'pendingCount' => 
-          array (
-            'description' => 'Number of item currently in "reviewOpen" or "reviewEscalated" state',
-            'type' => 'integer',
-          ),
-          'processedCount' => 
-          array (
-            'description' => 'Number of item currently in "reviewNone" or "reviewClosed" state',
-            'type' => 'integer',
-          ),
-          'takendownCount' => 
-          array (
-            'description' => 'Number of item currently taken down',
-            'type' => 'integer',
           ),
         ),
       ),
@@ -11120,6 +11419,38 @@ return array (
             'type' => 'boolean',
             'description' => 'Target all eligible reports on the account and its owned subjects, including records, messages, and conversations. Only valid for account subjects and events that close reports. Excludes assigned, escalated, and actively assigned reports unless explicitly targeted by ID.',
           ),
+          'subjects' => 
+          array (
+            'type' => 'array',
+            'maxLength' => 100,
+            'items' => 
+            array (
+              'type' => 'union',
+              'refs' => 
+              array (
+                0 => 'lex:com.atproto.admin.defs#repoRef',
+                1 => 'lex:com.atproto.repo.strongRef',
+              ),
+            ),
+            'description' => 'Expands report targeting to include additional subjects. Requires event subject to be an account. Mutually exclusive with `subjectTypes`.',
+          ),
+          'subjectTypes' => 
+          array (
+            'type' => 'array',
+            'maxLength' => 4,
+            'items' => 
+            array (
+              'type' => 'string',
+              'enum' => 
+              array (
+                0 => 'account',
+                1 => 'record',
+                2 => 'message',
+                3 => 'conversation',
+              ),
+            ),
+            'description' => 'Expands report targeting to include owned subjects of these types. Requires event subject to be an account. Mutually exclusive with `subjects`.',
+          ),
           'note' => 
           array (
             'type' => 'string',
@@ -11129,6 +11460,216 @@ return array (
           array (
             'type' => 'boolean',
             'description' => 'Set true when the report activities are created by an automated process.',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'tools.ozone.moderation.emitEvents' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'tools.ozone.moderation.emitEvents',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'procedure',
+        'description' => 'Take a moderation action on multiple subjects at once. Each subject is processed independently; failures are listed in failedEvents. Only the listed event types are supported.',
+        'input' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'event',
+              1 => 'subjects',
+              2 => 'createdBy',
+            ),
+            'properties' => 
+            array (
+              'event' => 
+              array (
+                'type' => 'union',
+                'refs' => 
+                array (
+                  0 => 'lex:tools.ozone.moderation.defs#modEventTakedown',
+                  1 => 'lex:tools.ozone.moderation.defs#modEventAcknowledge',
+                  2 => 'lex:tools.ozone.moderation.defs#modEventLabel',
+                  3 => 'lex:tools.ozone.moderation.defs#modEventReport',
+                  4 => 'lex:tools.ozone.moderation.defs#modEventReverseTakedown',
+                  5 => 'lex:tools.ozone.moderation.defs#modEventResolveAppeal',
+                  6 => 'lex:tools.ozone.moderation.defs#modEventEmail',
+                  7 => 'lex:tools.ozone.moderation.defs#modEventTag',
+                  8 => 'lex:tools.ozone.moderation.defs#revokeAccountCredentialsEvent',
+                ),
+              ),
+              'subjects' => 
+              array (
+                'type' => 'array',
+                'description' => 'Array of subjects to apply the moderation event to.',
+                'maxLength' => 100,
+                'items' => 
+                array (
+                  'type' => 'ref',
+                  'ref' => 'lex:tools.ozone.moderation.emitEvents#subjectEntry',
+                ),
+              ),
+              'createdBy' => 
+              array (
+                'type' => 'string',
+                'format' => 'did',
+              ),
+              'modTool' => 
+              array (
+                'type' => 'ref',
+                'ref' => 'lex:tools.ozone.moderation.defs#modTool',
+              ),
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'events',
+              1 => 'failedEvents',
+            ),
+            'properties' => 
+            array (
+              'events' => 
+              array (
+                'type' => 'array',
+                'description' => 'Successfully processed moderation events.',
+                'items' => 
+                array (
+                  'type' => 'ref',
+                  'ref' => 'lex:tools.ozone.moderation.defs#modEventView',
+                ),
+              ),
+              'failedEvents' => 
+              array (
+                'type' => 'array',
+                'description' => 'Events that failed to process.',
+                'items' => 
+                array (
+                  'type' => 'ref',
+                  'ref' => 'lex:tools.ozone.moderation.emitEvents#failedEvent',
+                ),
+              ),
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'InvalidLabel',
+            'description' => 'One or more labels contain invalid characters.',
+          ),
+          1 => 
+          array (
+            'name' => 'DuplicateSubjects',
+            'description' => 'The subjects array contains duplicate entries.',
+          ),
+          2 => 
+          array (
+            'name' => 'EmptySubjects',
+            'description' => 'The subjects array is empty.',
+          ),
+          3 => 
+          array (
+            'name' => 'UnsupportedEvent',
+            'description' => 'The event type is not supported by this bulk endpoint.',
+          ),
+        ),
+      ),
+      'subjectEntry' => 
+      array (
+        'type' => 'object',
+        'description' => 'A subject with optional blob CIDs, external event ID, and report-level targeting. Report targeting applies only to this entry.',
+        'required' => 
+        array (
+          0 => 'subject',
+        ),
+        'properties' => 
+        array (
+          'subject' => 
+          array (
+            'type' => 'union',
+            'refs' => 
+            array (
+              0 => 'lex:com.atproto.admin.defs#repoRef',
+              1 => 'lex:com.atproto.repo.strongRef',
+            ),
+          ),
+          'subjectBlobCids' => 
+          array (
+            'type' => 'array',
+            'items' => 
+            array (
+              'type' => 'string',
+              'format' => 'cid',
+            ),
+          ),
+          'externalId' => 
+          array (
+            'type' => 'string',
+            'description' => 'Deduplicate events of this type for this subject using an external ID.',
+          ),
+          'reportAction' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:tools.ozone.moderation.emitEvent#reportAction',
+            'description' => 'Optional report-level targeting for this subject. Links the event to matching reports and may notify reporters.',
+          ),
+        ),
+      ),
+      'failedEvent' => 
+      array (
+        'type' => 'object',
+        'description' => 'An event that failed to process.',
+        'required' => 
+        array (
+          0 => 'error',
+          1 => 'subject',
+        ),
+        'properties' => 
+        array (
+          'error' => 
+          array (
+            'type' => 'string',
+            'description' => 'Error message describing the reason for failure.',
+          ),
+          'errorName' => 
+          array (
+            'type' => 'string',
+            'description' => 'Typed error identifier for programmatic handling. Omitted when the error is unexpected/uncategorized.',
+            'knownValues' => 
+            array (
+              0 => 'InvalidSubject',
+              1 => 'SubjectHasAction',
+              2 => 'AlreadyTakendown',
+              3 => 'NotTakendown',
+              4 => 'DuplicateExternalId',
+              5 => 'InvalidConfiguration',
+              6 => 'InvalidRequest',
+            ),
+          ),
+          'subject' => 
+          array (
+            'type' => 'union',
+            'description' => 'The subject from the failed event input.',
+            'refs' => 
+            array (
+              0 => 'lex:com.atproto.admin.defs#repoRef',
+              1 => 'lex:com.atproto.repo.strongRef',
+            ),
           ),
         ),
       ),
@@ -12182,14 +12723,15 @@ return array (
             'sortField' => 
             array (
               'type' => 'string',
+              'description' => 'The reportedRecordsCount and takendownRecordsCount values are deprecated and use lastReportedAt instead.',
               'default' => 'lastReportedAt',
               'enum' => 
               array (
                 0 => 'lastReviewedAt',
                 1 => 'lastReportedAt',
-                2 => 'reportedRecordsCount',
-                3 => 'takendownRecordsCount',
-                4 => 'priorityScore',
+                2 => 'priorityScore',
+                3 => 'reportedRecordsCount',
+                4 => 'takendownRecordsCount',
               ),
             ),
             'sortDirection' => 
@@ -12262,21 +12804,6 @@ return array (
                 1 => 'record',
                 2 => 'conversation',
               ),
-            ),
-            'minAccountSuspendCount' => 
-            array (
-              'type' => 'integer',
-              'description' => 'If specified, only subjects that belong to an account that has at least this many suspensions will be returned.',
-            ),
-            'minReportedRecordsCount' => 
-            array (
-              'type' => 'integer',
-              'description' => 'If specified, only subjects that belong to an account that has at least this many reported records will be returned.',
-            ),
-            'minTakendownRecordsCount' => 
-            array (
-              'type' => 'integer',
-              'description' => 'If specified, only subjects that belong to an account that has at least this many taken down records will be returned.',
             ),
             'minPriorityScore' => 
             array (
@@ -13671,7 +14198,7 @@ return array (
       'main' => 
       array (
         'type' => 'procedure',
-        'description' => 'Close eligible reports on a subject matching the given criteria, optionally linking an existing moderation action. Assigned, escalated, and actively assigned reports are excluded. Reports whose current status does not permit a transition to closed are skipped silently.',
+        'description' => 'Close eligible reports on a subject matching the given criteria, optionally linking an existing moderation action. Assigned, escalated, and actively assigned reports are excluded unless explicitly targeted by reportId. Reports whose current status does not permit a transition to closed are skipped silently.',
         'input' => 
         array (
           'encoding' => 'application/json',
@@ -13696,6 +14223,12 @@ return array (
                 'default' => false,
                 'description' => 'If true, also close reports on all subjects owned by the account, including records, messages, and conversations. Only valid when subject is an account DID.',
               ),
+              'reportId' => 
+              array (
+                'type' => 'integer',
+                'minimum' => 1,
+                'description' => 'An explicitly targeted report in the requested subject scope. It is included even if assigned, escalated, or not in reportTypes; excludedReportTypes still applies.',
+              ),
               'reportTypes' => 
               array (
                 'type' => 'array',
@@ -13703,7 +14236,7 @@ return array (
                 array (
                   'type' => 'string',
                 ),
-                'description' => 'If nonempty, only reports of the given report types (fully qualified reason NSIDs) are closed. When omitted or empty, all eligible reports in the requested subject scope are targeted, except excludedReportTypes. Assigned and escalated reports are always excluded.',
+                'description' => 'If nonempty, eligible reports of the given report types (fully qualified reason NSIDs) are closed, in addition to reportId. When omitted or empty, all eligible reports in the requested subject scope are targeted, except excludedReportTypes. Assigned, escalated, and actively assigned reports are excluded unless explicitly targeted by reportId.',
               ),
               'excludedReportTypes' => 
               array (
@@ -15207,6 +15740,161 @@ return array (
       ),
     ),
   ),
+  'tools.ozone.report.getStatGroupDetails' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'tools.ozone.report.getStatGroupDetails',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'query',
+        'description' => 'Get additional details for a stat group. Omit all group selectors for aggregate details.',
+        'parameters' => 
+        array (
+          'type' => 'params',
+          'properties' => 
+          array (
+            'queueId' => 
+            array (
+              'type' => 'integer',
+              'minimum' => -1,
+              'description' => 'Queue stat group. Use -1 for unqueued reports; otherwise use a positive queue ID. Requires queue access.',
+            ),
+            'moderatorDid' => 
+            array (
+              'type' => 'string',
+              'format' => 'did',
+              'description' => 'Moderator stat group, based on current report assignment. Requires administrator access.',
+            ),
+            'reportTypes' => 
+            array (
+              'type' => 'array',
+              'minLength' => 1,
+              'maxLength' => 100,
+              'items' => 
+              array (
+                'type' => 'string',
+              ),
+              'description' => 'Report-type stat group. Counts only the specified reasons.',
+            ),
+            'startDate' => 
+            array (
+              'type' => 'string',
+              'format' => 'datetime',
+              'description' => 'First UTC calendar day to include, inclusive. Defaults to today. The range must not exceed 120 calendar days.',
+            ),
+            'endDate' => 
+            array (
+              'type' => 'string',
+              'format' => 'datetime',
+              'description' => 'Last UTC calendar day to include, inclusive. Defaults to today.',
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'computedAt',
+              1 => 'startDate',
+              2 => 'endDate',
+              3 => 'reportTypeBreakdown',
+            ),
+            'properties' => 
+            array (
+              'computedAt' => 
+              array (
+                'type' => 'string',
+                'format' => 'datetime',
+                'description' => 'When the live query started.',
+              ),
+              'startDate' => 
+              array (
+                'type' => 'string',
+                'format' => 'datetime',
+                'description' => 'First included UTC calendar day, at midnight.',
+              ),
+              'endDate' => 
+              array (
+                'type' => 'string',
+                'format' => 'datetime',
+                'description' => 'Last included UTC calendar day, at midnight.',
+              ),
+              'reportTypeBreakdown' => 
+              array (
+                'type' => 'ref',
+                'ref' => 'lex:tools.ozone.report.getStatGroupDetails#reportTypeBreakdown',
+              ),
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'QueueNotFound',
+            'description' => 'Queue does not exist or is not accessible.',
+          ),
+        ),
+      ),
+      'reportTypeStats' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'reportType',
+          1 => 'inboundCount',
+        ),
+        'properties' => 
+        array (
+          'reportType' => 
+          array (
+            'type' => 'string',
+            'description' => 'Fully qualified report reason.',
+          ),
+          'inboundCount' => 
+          array (
+            'type' => 'integer',
+            'minimum' => 0,
+            'description' => 'Unmuted reports received during the requested UTC calendar days.',
+          ),
+        ),
+      ),
+      'reportTypeBreakdown' => 
+      array (
+        'type' => 'object',
+        'description' => 'Unmuted inbound reports by actual reason, across all statuses, within the selected stat group and UTC date range.',
+        'required' => 
+        array (
+          0 => 'totalCount',
+          1 => 'stats',
+        ),
+        'properties' => 
+        array (
+          'totalCount' => 
+          array (
+            'type' => 'integer',
+            'minimum' => 0,
+            'description' => 'Total unmuted inbound reports in this breakdown.',
+          ),
+          'stats' => 
+          array (
+            'type' => 'array',
+            'items' => 
+            array (
+              'type' => 'ref',
+              'ref' => 'lex:tools.ozone.report.getStatGroupDetails#reportTypeStats',
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
   'tools.ozone.report.listActivities' => 
   array (
     'lexicon' => 1,
@@ -15361,6 +16049,162 @@ return array (
                 'type' => 'string',
               ),
             ),
+          ),
+        ),
+      ),
+    ),
+  ),
+  'tools.ozone.report.queryModeratorActivity' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'tools.ozone.report.queryModeratorActivity',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'query',
+        'description' => 'Read authorized moderator events and report activity in one chronological history.',
+        'parameters' => 
+        array (
+          'type' => 'params',
+          'required' => 
+          array (
+            0 => 'moderator',
+            1 => 'createdAfter',
+            2 => 'createdBefore',
+          ),
+          'properties' => 
+          array (
+            'moderator' => 
+            array (
+              'type' => 'string',
+              'format' => 'did',
+            ),
+            'createdAfter' => 
+            array (
+              'type' => 'string',
+              'format' => 'datetime',
+              'description' => 'Inclusive UTC lower bound.',
+            ),
+            'createdBefore' => 
+            array (
+              'type' => 'string',
+              'format' => 'datetime',
+              'description' => 'Exclusive UTC upper bound.',
+            ),
+            'types' => 
+            array (
+              'type' => 'array',
+              'maxLength' => 40,
+              'items' => 
+              array (
+                'type' => 'string',
+              ),
+            ),
+            'limit' => 
+            array (
+              'type' => 'integer',
+              'minimum' => 1,
+              'maximum' => 100,
+              'default' => 50,
+            ),
+            'cursor' => 
+            array (
+              'type' => 'string',
+              'maxLength' => 512,
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'rows',
+            ),
+            'properties' => 
+            array (
+              'rows' => 
+              array (
+                'type' => 'array',
+                'items' => 
+                array (
+                  'type' => 'ref',
+                  'ref' => 'lex:tools.ozone.report.queryModeratorActivity#activityRow',
+                ),
+              ),
+              'cursor' => 
+              array (
+                'type' => 'string',
+              ),
+            ),
+          ),
+        ),
+      ),
+      'activityRow' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'source',
+          1 => 'id',
+          2 => 'createdAt',
+          3 => 'createdBy',
+          4 => 'type',
+        ),
+        'properties' => 
+        array (
+          'source' => 
+          array (
+            'type' => 'string',
+            'enum' => 
+            array (
+              0 => 'event',
+              1 => 'activity',
+            ),
+          ),
+          'id' => 
+          array (
+            'type' => 'integer',
+          ),
+          'createdAt' => 
+          array (
+            'type' => 'string',
+            'format' => 'datetime',
+          ),
+          'createdBy' => 
+          array (
+            'type' => 'string',
+            'format' => 'did',
+          ),
+          'type' => 
+          array (
+            'type' => 'string',
+          ),
+          'subject' => 
+          array (
+            'type' => 'string',
+          ),
+          'reportId' => 
+          array (
+            'type' => 'integer',
+          ),
+          'actionEventId' => 
+          array (
+            'type' => 'integer',
+          ),
+          'event' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:tools.ozone.moderation.defs#modEventView',
+          ),
+          'activity' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:tools.ozone.report.defs#reportActivityView',
           ),
         ),
       ),
@@ -18811,751 +19655,6 @@ return array (
                 ),
               ),
             ),
-          ),
-        ),
-      ),
-    ),
-  ),
-  'app.bsky.unspecced.getAtmosphereApps' => 
-  array (
-    'lexicon' => 1,
-    'id' => 'app.bsky.unspecced.getAtmosphereApps',
-    'defs' => 
-    array (
-      'main' => 
-      array (
-        'type' => 'query',
-        'description' => 'Get curated Atmosphere apps. Authentication is optional; authenticated requests include viewer-specific profile state and known followers.',
-        'parameters' => 
-        array (
-          'type' => 'params',
-          'properties' => 
-          array (
-            'category' => 
-            array (
-              'type' => 'string',
-              'maxLength' => 100,
-              'description' => 'Only return apps with this category (exact match). Omit to return all apps.',
-            ),
-          ),
-        ),
-        'output' => 
-        array (
-          'encoding' => 'application/json',
-          'schema' => 
-          array (
-            'type' => 'object',
-            'required' => 
-            array (
-              0 => 'apps',
-            ),
-            'properties' => 
-            array (
-              'apps' => 
-              array (
-                'type' => 'array',
-                'maxLength' => 100,
-                'items' => 
-                array (
-                  'type' => 'ref',
-                  'ref' => 'lex:app.bsky.unspecced.getAtmosphereApps#appCard',
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-      'appCard' => 
-      array (
-        'type' => 'object',
-        'properties' => 
-        array (
-          'id' => 
-          array (
-            'type' => 'string',
-            'maxLength' => 4096,
-          ),
-          'title' => 
-          array (
-            'type' => 'string',
-            'maxLength' => 4096,
-          ),
-          'description' => 
-          array (
-            'type' => 'string',
-            'maxLength' => 4096,
-          ),
-          'logo' => 
-          array (
-            'type' => 'string',
-            'format' => 'uri',
-            'maxLength' => 4096,
-            'description' => 'The app\'s logo, using its account avatar when available.',
-          ),
-          'banner' => 
-          array (
-            'type' => 'string',
-            'format' => 'uri',
-            'maxLength' => 4096,
-            'description' => 'The app\'s banner, using its account banner when available.',
-          ),
-          'url' => 
-          array (
-            'type' => 'string',
-            'format' => 'uri',
-            'maxLength' => 4096,
-          ),
-          'category' => 
-          array (
-            'type' => 'string',
-            'maxLength' => 100,
-          ),
-          'profile' => 
-          array (
-            'type' => 'ref',
-            'ref' => 'lex:app.bsky.actor.defs#profileViewDetailed',
-            'description' => 'The app\'s account profile, when available.',
-          ),
-        ),
-      ),
-    ),
-  ),
-  'app.bsky.unspecced.getAtmosphereExploreTab' => 
-  array (
-    'lexicon' => 1,
-    'id' => 'app.bsky.unspecced.getAtmosphereExploreTab',
-    'defs' => 
-    array (
-      'main' => 
-      array (
-        'type' => 'query',
-        'description' => 'Get Atmosphere Explore content. Articles are recommended when algorithmic recommendations are enabled for the request, and curated otherwise; other sections are curated. Curated content is selected using the x-atproto-bsky-geo-country, x-atproto-bsky-geo-region, and x-atproto-bsky-topics request headers. Authentication is optional; authenticated requests include viewer-specific profile state.',
-        'parameters' => 
-        array (
-          'type' => 'params',
-          'properties' => 
-          array (
-            'langs' => 
-            array (
-              'type' => 'array',
-              'description' => 'Preferred languages for article recommendations when algorithmic recommendations are enabled. Ignored otherwise.',
-              'items' => 
-              array (
-                'type' => 'string',
-                'format' => 'language',
-              ),
-            ),
-          ),
-        ),
-        'output' => 
-        array (
-          'encoding' => 'application/json',
-          'schema' => 
-          array (
-            'type' => 'object',
-            'required' => 
-            array (
-              0 => 'articles',
-              1 => 'publications',
-              2 => 'photos',
-              3 => 'livestreams',
-              4 => 'apps',
-            ),
-            'properties' => 
-            array (
-              'announcementBanner' => 
-              array (
-                'type' => 'ref',
-                'ref' => 'lex:app.bsky.unspecced.getAtmosphereExploreTab#announcementBanner',
-              ),
-              'articles' => 
-              array (
-                'type' => 'ref',
-                'ref' => 'lex:app.bsky.unspecced.getAtmosphereExploreTab#articleList',
-              ),
-              'publications' => 
-              array (
-                'type' => 'ref',
-                'ref' => 'lex:app.bsky.unspecced.getAtmosphereExploreTab#publicationList',
-              ),
-              'photos' => 
-              array (
-                'type' => 'ref',
-                'ref' => 'lex:app.bsky.unspecced.getAtmosphereExploreTab#galleryList',
-              ),
-              'livestreams' => 
-              array (
-                'type' => 'ref',
-                'ref' => 'lex:app.bsky.unspecced.getAtmosphereExploreTab#livestreamList',
-              ),
-              'apps' => 
-              array (
-                'type' => 'array',
-                'maxLength' => 100,
-                'items' => 
-                array (
-                  'type' => 'ref',
-                  'ref' => 'lex:app.bsky.unspecced.getAtmosphereExploreTab#appCard',
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-      'articleList' => 
-      array (
-        'type' => 'object',
-        'required' => 
-        array (
-          0 => 'items',
-        ),
-        'properties' => 
-        array (
-          'items' => 
-          array (
-            'type' => 'array',
-            'items' => 
-            array (
-              'type' => 'ref',
-              'ref' => 'lex:app.bsky.unspecced.getAtmosphereExploreTab#articleItem',
-            ),
-          ),
-          'recIdStr' => 
-          array (
-            'type' => 'string',
-            'description' => 'Snowflake for this list\'s recommendation, use when submitting recommendation events. Omitted when the list is not algorithmically recommended.',
-          ),
-        ),
-      ),
-      'publicationList' => 
-      array (
-        'type' => 'object',
-        'required' => 
-        array (
-          0 => 'items',
-        ),
-        'properties' => 
-        array (
-          'items' => 
-          array (
-            'type' => 'array',
-            'items' => 
-            array (
-              'type' => 'ref',
-              'ref' => 'lex:app.bsky.unspecced.getAtmosphereExploreTab#publicationItem',
-            ),
-          ),
-          'recIdStr' => 
-          array (
-            'type' => 'string',
-            'description' => 'Snowflake for this list\'s recommendation, use when submitting recommendation events. Omitted when the list is not algorithmically recommended.',
-          ),
-        ),
-      ),
-      'galleryList' => 
-      array (
-        'type' => 'object',
-        'required' => 
-        array (
-          0 => 'items',
-        ),
-        'properties' => 
-        array (
-          'items' => 
-          array (
-            'type' => 'array',
-            'items' => 
-            array (
-              'type' => 'ref',
-              'ref' => 'lex:app.bsky.unspecced.getAtmosphereExploreTab#galleryItem',
-            ),
-          ),
-          'recIdStr' => 
-          array (
-            'type' => 'string',
-            'description' => 'Snowflake for this list\'s recommendation, use when submitting recommendation events. Omitted when the list is not algorithmically recommended.',
-          ),
-        ),
-      ),
-      'livestreamList' => 
-      array (
-        'type' => 'object',
-        'required' => 
-        array (
-          0 => 'items',
-        ),
-        'properties' => 
-        array (
-          'items' => 
-          array (
-            'type' => 'array',
-            'items' => 
-            array (
-              'type' => 'ref',
-              'ref' => 'lex:app.bsky.unspecced.getAtmosphereExploreTab#livestreamItem',
-            ),
-          ),
-          'recIdStr' => 
-          array (
-            'type' => 'string',
-            'description' => 'Snowflake for this list\'s recommendation, use when submitting recommendation events. Omitted when the list is not algorithmically recommended.',
-          ),
-        ),
-      ),
-      'articleItem' => 
-      array (
-        'type' => 'object',
-        'required' => 
-        array (
-          0 => 'featured',
-          1 => 'view',
-        ),
-        'properties' => 
-        array (
-          'featured' => 
-          array (
-            'type' => 'boolean',
-            'description' => 'Deprecated. Retained for compatibility; always false.',
-          ),
-          'bskyPostRef' => 
-          array (
-            'type' => 'ref',
-            'ref' => 'lex:com.atproto.repo.strongRef',
-            'description' => 'The Bluesky post associated with the article, as declared by its author. The referenced post may not be available.',
-          ),
-          'view' => 
-          array (
-            'type' => 'ref',
-            'ref' => 'lex:app.bsky.embed.external#viewArticle',
-          ),
-        ),
-      ),
-      'publicationItem' => 
-      array (
-        'type' => 'object',
-        'required' => 
-        array (
-          0 => 'featured',
-          1 => 'view',
-        ),
-        'properties' => 
-        array (
-          'featured' => 
-          array (
-            'type' => 'boolean',
-            'description' => 'Deprecated. Retained for compatibility; always false.',
-          ),
-          'view' => 
-          array (
-            'type' => 'ref',
-            'ref' => 'lex:app.bsky.embed.external#viewArticlePublication',
-          ),
-        ),
-      ),
-      'galleryItem' => 
-      array (
-        'type' => 'object',
-        'required' => 
-        array (
-          0 => 'featured',
-          1 => 'view',
-        ),
-        'properties' => 
-        array (
-          'featured' => 
-          array (
-            'type' => 'boolean',
-            'description' => 'Deprecated. Retained for compatibility; always false.',
-          ),
-          'view' => 
-          array (
-            'type' => 'ref',
-            'ref' => 'lex:app.bsky.embed.external#viewGallery',
-          ),
-        ),
-      ),
-      'livestreamItem' => 
-      array (
-        'type' => 'object',
-        'required' => 
-        array (
-          0 => 'featured',
-          1 => 'view',
-        ),
-        'properties' => 
-        array (
-          'featured' => 
-          array (
-            'type' => 'boolean',
-            'description' => 'Deprecated. Retained for compatibility; always false.',
-          ),
-          'bskyPostRef' => 
-          array (
-            'type' => 'ref',
-            'ref' => 'lex:com.atproto.repo.strongRef',
-            'description' => 'The Bluesky post that announced the livestream, as declared by its author. The referenced post may not be available.',
-          ),
-          'view' => 
-          array (
-            'type' => 'ref',
-            'ref' => 'lex:app.bsky.embed.external#viewLivestream',
-          ),
-        ),
-      ),
-      'announcementBanner' => 
-      array (
-        'type' => 'object',
-        'properties' => 
-        array (
-          'id' => 
-          array (
-            'type' => 'string',
-            'maxLength' => 4096,
-          ),
-          'title' => 
-          array (
-            'type' => 'string',
-            'maxLength' => 4096,
-          ),
-          'description' => 
-          array (
-            'type' => 'string',
-            'maxLength' => 4096,
-          ),
-          'url' => 
-          array (
-            'type' => 'string',
-            'format' => 'uri',
-            'maxLength' => 4096,
-          ),
-          'image' => 
-          array (
-            'type' => 'string',
-            'format' => 'uri',
-            'maxLength' => 4096,
-          ),
-          'overlayColor' => 
-          array (
-            'type' => 'string',
-            'maxLength' => 4096,
-          ),
-          'textColor' => 
-          array (
-            'type' => 'string',
-            'maxLength' => 4096,
-          ),
-        ),
-      ),
-      'appCard' => 
-      array (
-        'type' => 'object',
-        'properties' => 
-        array (
-          'id' => 
-          array (
-            'type' => 'string',
-            'maxLength' => 4096,
-          ),
-          'title' => 
-          array (
-            'type' => 'string',
-            'maxLength' => 4096,
-          ),
-          'description' => 
-          array (
-            'type' => 'string',
-            'maxLength' => 4096,
-          ),
-          'logo' => 
-          array (
-            'type' => 'string',
-            'format' => 'uri',
-            'maxLength' => 4096,
-            'description' => 'Compatibility field. The profile avatar when available, otherwise the editorial logo.',
-          ),
-          'backgroundImage' => 
-          array (
-            'type' => 'string',
-            'format' => 'uri',
-            'maxLength' => 4096,
-            'description' => 'Compatibility field. The profile banner when available, otherwise the editorial background image.',
-          ),
-          'overlayColor' => 
-          array (
-            'type' => 'string',
-            'maxLength' => 4096,
-            'description' => 'Deprecated. Retained for compatibility.',
-          ),
-          'textColor' => 
-          array (
-            'type' => 'string',
-            'maxLength' => 4096,
-            'description' => 'Deprecated. Retained for compatibility.',
-          ),
-          'url' => 
-          array (
-            'type' => 'string',
-            'format' => 'uri',
-            'maxLength' => 4096,
-          ),
-          'category' => 
-          array (
-            'type' => 'string',
-            'maxLength' => 4096,
-          ),
-          'profile' => 
-          array (
-            'type' => 'ref',
-            'ref' => 'lex:app.bsky.actor.defs#profileViewDetailed',
-            'description' => 'The app\'s account profile, when available.',
-          ),
-        ),
-      ),
-    ),
-  ),
-  'app.bsky.unspecced.getAtmosphereTimeline' => 
-  array (
-    'lexicon' => 1,
-    'id' => 'app.bsky.unspecced.getAtmosphereTimeline',
-    'defs' => 
-    array (
-      'main' => 
-      array (
-        'type' => 'query',
-        'description' => 'Get the authenticated viewer\'s Atmosphere activity timeline. Grouping and related activity are limited to the returned page.',
-        'parameters' => 
-        array (
-          'type' => 'params',
-          'properties' => 
-          array (
-            'cursor' => 
-            array (
-              'type' => 'string',
-            ),
-          ),
-        ),
-        'output' => 
-        array (
-          'encoding' => 'application/json',
-          'schema' => 
-          array (
-            'type' => 'object',
-            'required' => 
-            array (
-              0 => 'feed',
-            ),
-            'properties' => 
-            array (
-              'cursor' => 
-              array (
-                'type' => 'string',
-              ),
-              'feed' => 
-              array (
-                'type' => 'array',
-                'items' => 
-                array (
-                  'type' => 'union',
-                  'refs' => 
-                  array (
-                    0 => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityItem',
-                    1 => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityItemOverflow',
-                    2 => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityGroup',
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-      'activityRecord' => 
-      array (
-        'type' => 'object',
-        'required' => 
-        array (
-          0 => 'uri',
-          1 => 'cid',
-          2 => 'indexedAt',
-        ),
-        'properties' => 
-        array (
-          'uri' => 
-          array (
-            'type' => 'string',
-            'format' => 'at-uri',
-          ),
-          'cid' => 
-          array (
-            'type' => 'string',
-            'format' => 'cid',
-          ),
-          'indexedAt' => 
-          array (
-            'type' => 'string',
-            'format' => 'datetime',
-          ),
-        ),
-      ),
-      'viewerState' => 
-      array (
-        'type' => 'object',
-        'required' => 
-        array (
-          0 => 'subscribed',
-        ),
-        'properties' => 
-        array (
-          'subscribed' => 
-          array (
-            'type' => 'boolean',
-          ),
-        ),
-      ),
-      'activityItem' => 
-      array (
-        'type' => 'object',
-        'required' => 
-        array (
-          0 => 'record',
-          1 => 'collection',
-          2 => 'viewerState',
-        ),
-        'properties' => 
-        array (
-          'record' => 
-          array (
-            'type' => 'ref',
-            'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityRecord',
-          ),
-          'collection' => 
-          array (
-            'type' => 'string',
-            'format' => 'nsid',
-          ),
-          'viewerState' => 
-          array (
-            'type' => 'ref',
-            'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimeline#viewerState',
-          ),
-          'bskyPostRef' => 
-          array (
-            'type' => 'ref',
-            'ref' => 'lex:com.atproto.repo.strongRef',
-            'description' => 'The Bluesky post associated with the rendered article or livestream, as declared by its author. The referenced post may not be available.',
-          ),
-          'view' => 
-          array (
-            'type' => 'union',
-            'refs' => 
-            array (
-              0 => 'lex:app.bsky.embed.external#viewArticle',
-              1 => 'lex:app.bsky.embed.external#viewArticlePublication',
-              2 => 'lex:app.bsky.embed.external#viewGallery',
-              3 => 'lex:app.bsky.embed.external#viewLivestream',
-              4 => 'lex:app.bsky.feed.defs#postView',
-            ),
-          ),
-          'relatedActivity' => 
-          array (
-            'type' => 'array',
-            'description' => 'Recommendations and shares attached to this article. Attached activities do not themselves contain related activity.',
-            'items' => 
-            array (
-              'type' => 'ref',
-              'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityItem',
-            ),
-          ),
-        ),
-      ),
-      'activityItemOverflow' => 
-      array (
-        'type' => 'object',
-        'description' => 'Distinct additional activities omitted from this page for an author and collection, without hydrating the omitted records.',
-        'required' => 
-        array (
-          0 => 'count',
-          1 => 'collection',
-          2 => 'associatedProfiles',
-        ),
-        'properties' => 
-        array (
-          'count' => 
-          array (
-            'type' => 'integer',
-            'minimum' => 1,
-          ),
-          'collection' => 
-          array (
-            'type' => 'string',
-            'format' => 'nsid',
-          ),
-          'associatedProfiles' => 
-          array (
-            'type' => 'array',
-            'items' => 
-            array (
-              'type' => 'ref',
-              'ref' => 'lex:app.bsky.actor.defs#profileViewBasic',
-            ),
-          ),
-        ),
-      ),
-      'activityGroup' => 
-      array (
-        'type' => 'object',
-        'description' => 'Two or more activities of the same collection, within a fixed window anchored at the newest member. The group occupies the newest member\'s position.',
-        'required' => 
-        array (
-          0 => 'id',
-          1 => 'groupBy',
-          2 => 'collection',
-          3 => 'indexedAt',
-          4 => 'items',
-        ),
-        'properties' => 
-        array (
-          'id' => 
-          array (
-            'type' => 'string',
-          ),
-          'groupBy' => 
-          array (
-            'type' => 'string',
-            'knownValues' => 
-            array (
-              0 => 'subject',
-              1 => 'actor',
-            ),
-          ),
-          'collection' => 
-          array (
-            'type' => 'string',
-            'format' => 'nsid',
-          ),
-          'indexedAt' => 
-          array (
-            'type' => 'string',
-            'format' => 'datetime',
-          ),
-          'items' => 
-          array (
-            'type' => 'array',
-            'minLength' => 2,
-            'items' => 
-            array (
-              'type' => 'ref',
-              'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityItem',
-            ),
-          ),
-          'subject' => 
-          array (
-            'type' => 'string',
-            'format' => 'at-uri',
-          ),
-          'actor' => 
-          array (
-            'type' => 'string',
-            'format' => 'did',
           ),
         ),
       ),
@@ -24602,6 +24701,18 @@ return array (
             'type' => 'ref',
             'ref' => 'lex:app.bsky.embed.external#viewExternal',
           ),
+          'data' => 
+          array (
+            'type' => 'union',
+            'refs' => 
+            array (
+              0 => 'lex:app.bsky.embed.external#viewArticle',
+              1 => 'lex:app.bsky.embed.external#viewArticlePublication',
+              2 => 'lex:app.bsky.embed.external#viewGallery',
+              3 => 'lex:app.bsky.embed.external#viewLivestream',
+            ),
+            'description' => 'Hydrated modality-specific data for the external embed, when available.',
+          ),
         ),
       ),
       'viewExternal' => 
@@ -24795,6 +24906,12 @@ return array (
         ),
         'properties' => 
         array (
+          'providerId' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 128,
+            'description' => 'Best-effort provider domain for cosmetic attribution, such as pckt.blog. Not verified provenance.',
+          ),
           'uri' => 
           array (
             'type' => 'string',
@@ -24860,6 +24977,11 @@ return array (
             'type' => 'integer',
             'minimum' => 1,
           ),
+          'viewer' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:app.bsky.embed.external#viewArticleViewerState',
+          ),
           'likeCount' => 
           array (
             'type' => 'integer',
@@ -24869,12 +24991,43 @@ return array (
           array (
             'type' => 'array',
             'maxLength' => 3,
-            'description' => 'Available profile previews. Selected deterministically by DID; not a ranking.',
+            'description' => 'Available profile previews. Selected deterministically by DID; not a ranking. Deprecated: use viewer.knownLikers instead.',
             'items' => 
             array (
               'type' => 'ref',
               'ref' => 'lex:app.bsky.actor.defs#profileViewBasic',
             ),
+          ),
+        ),
+      ),
+      'viewArticleViewerState' => 
+      array (
+        'type' => 'object',
+        'description' => 'Metadata about the requesting account\'s relationship with the subject article. Only has meaningful content for authed requests.',
+        'properties' => 
+        array (
+          'like' => 
+          array (
+            'type' => 'string',
+            'format' => 'at-uri',
+            'description' => 'The requesting account\'s site.standard.graph.recommend record for this article, if recommended.',
+          ),
+          'knownLikers' => 
+          array (
+            'type' => 'array',
+            'maxLength' => 3,
+            'description' => 'Up to 3 accounts the requesting account follows that recommended the subject, newest first. Never includes the requesting account.',
+            'items' => 
+            array (
+              'type' => 'ref',
+              'ref' => 'lex:app.bsky.actor.defs#profileViewBasic',
+            ),
+          ),
+          'knownLikerCount' => 
+          array (
+            'type' => 'integer',
+            'minimum' => 0,
+            'description' => 'Total number of accounts the requesting account follows that recommended the subject, including those in knownLikers.',
           ),
         ),
       ),
@@ -24889,6 +25042,12 @@ return array (
         ),
         'properties' => 
         array (
+          'providerId' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 128,
+            'description' => 'Best-effort provider domain for cosmetic attribution, such as pckt.blog. Not verified provenance.',
+          ),
           'uri' => 
           array (
             'type' => 'string',
@@ -24954,6 +25113,11 @@ return array (
             'type' => 'ref',
             'ref' => 'lex:app.bsky.embed.external#viewArticlePublicationTheme',
           ),
+          'viewer' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:app.bsky.embed.external#viewArticlePublicationViewerState',
+          ),
           'subscriptionCount' => 
           array (
             'type' => 'integer',
@@ -24969,6 +25133,37 @@ return array (
               'type' => 'ref',
               'ref' => 'lex:app.bsky.actor.defs#profileViewBasic',
             ),
+          ),
+        ),
+      ),
+      'viewArticlePublicationViewerState' => 
+      array (
+        'type' => 'object',
+        'description' => 'Metadata about the requesting account\'s relationship with the subject publication. Only has meaningful content for authed requests.',
+        'properties' => 
+        array (
+          'subscription' => 
+          array (
+            'type' => 'string',
+            'format' => 'at-uri',
+            'description' => 'The requesting account\'s site.standard.graph.subscription record for this publication, if subscribed.',
+          ),
+          'knownSubscribers' => 
+          array (
+            'type' => 'array',
+            'maxLength' => 3,
+            'description' => 'Up to 3 accounts the requesting account follows that subscribed to the subject, newest first. Never includes the requesting account.',
+            'items' => 
+            array (
+              'type' => 'ref',
+              'ref' => 'lex:app.bsky.actor.defs#profileViewBasic',
+            ),
+          ),
+          'knownSubscriberCount' => 
+          array (
+            'type' => 'integer',
+            'minimum' => 0,
+            'description' => 'Total number of accounts the requesting account follows that subscribed to the subject, including those in knownSubscribers.',
           ),
         ),
       ),
@@ -25011,6 +25206,12 @@ return array (
         ),
         'properties' => 
         array (
+          'providerId' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 128,
+            'description' => 'Best-effort provider domain for cosmetic attribution, such as grain.social. Not verified provenance.',
+          ),
           'uri' => 
           array (
             'type' => 'string',
@@ -25074,6 +25275,17 @@ return array (
             ),
             'description' => 'The media items in the gallery. Each item may be of a different type, but all types must be supported by the client.',
           ),
+          'photoCount' => 
+          array (
+            'type' => 'integer',
+            'minimum' => 0,
+            'description' => 'Total number of gallery item backlinks, independent of the items included in this view.',
+          ),
+          'viewer' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:app.bsky.embed.external#viewGalleryViewerState',
+          ),
           'likeCount' => 
           array (
             'type' => 'integer',
@@ -25083,12 +25295,43 @@ return array (
           array (
             'type' => 'array',
             'maxLength' => 3,
-            'description' => 'Available profile previews. Selected deterministically by DID; not a ranking.',
+            'description' => 'Available profile previews. Selected deterministically by DID; not a ranking. Deprecated: use viewer.knownLikers instead.',
             'items' => 
             array (
               'type' => 'ref',
               'ref' => 'lex:app.bsky.actor.defs#profileViewBasic',
             ),
+          ),
+        ),
+      ),
+      'viewGalleryViewerState' => 
+      array (
+        'type' => 'object',
+        'description' => 'Metadata about the requesting account\'s relationship with the subject gallery. Only has meaningful content for authed requests.',
+        'properties' => 
+        array (
+          'like' => 
+          array (
+            'type' => 'string',
+            'format' => 'at-uri',
+            'description' => 'The requesting account\'s social.grain.favorite record for this gallery, if favorited.',
+          ),
+          'knownLikers' => 
+          array (
+            'type' => 'array',
+            'maxLength' => 3,
+            'description' => 'Up to 3 accounts the requesting account follows that favorited the subject, newest first. Never includes the requesting account.',
+            'items' => 
+            array (
+              'type' => 'ref',
+              'ref' => 'lex:app.bsky.actor.defs#profileViewBasic',
+            ),
+          ),
+          'knownLikerCount' => 
+          array (
+            'type' => 'integer',
+            'minimum' => 0,
+            'description' => 'Total number of accounts the requesting account follows that favorited the subject, including those in knownLikers.',
           ),
         ),
       ),
@@ -25138,6 +25381,12 @@ return array (
         ),
         'properties' => 
         array (
+          'providerId' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 128,
+            'description' => 'Best-effort provider domain for cosmetic attribution, such as stream.place. Not verified provenance.',
+          ),
           'uri' => 
           array (
             'type' => 'string',
@@ -25207,6 +25456,12 @@ return array (
           array (
             'type' => 'string',
             'format' => 'datetime',
+          ),
+          'lastSeenAt' => 
+          array (
+            'type' => 'string',
+            'format' => 'datetime',
+            'description' => 'When the livestream last reported that it was live. A livestream without endedAt is considered active until two minutes after its last heartbeat; clients can apply the same window to tell whether a cached view is still live.',
           ),
         ),
       ),
@@ -27077,14 +27332,15 @@ return array (
             'filter' => 
             array (
               'type' => 'string',
-              'description' => 'Combinations of post/repost types to include in response.',
+              'description' => 'Combinations of post/repost types to include in response. The posts_and_replies_only filter includes authored top-level posts and replies, but excludes reposts.',
               'knownValues' => 
               array (
                 0 => 'posts_with_replies',
-                1 => 'posts_no_replies',
-                2 => 'posts_with_media',
-                3 => 'posts_and_author_threads',
-                4 => 'posts_with_video',
+                1 => 'posts_and_replies_only',
+                2 => 'posts_no_replies',
+                3 => 'posts_with_media',
+                4 => 'posts_and_author_threads',
+                5 => 'posts_with_video',
               ),
               'default' => 'posts_with_replies',
             ),
@@ -33866,6 +34122,110 @@ return array (
       ),
     ),
   ),
+  'app.bsky.unspecced.getAtmosphereApps' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'app.bsky.unspecced.getAtmosphereApps',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'query',
+        'description' => 'Get curated Atmosphere apps. Authentication is optional; authenticated requests include viewer-specific profile state and known followers.',
+        'parameters' => 
+        array (
+          'type' => 'params',
+          'properties' => 
+          array (
+            'category' => 
+            array (
+              'type' => 'string',
+              'maxLength' => 100,
+              'description' => 'Only return apps with this category (exact match). Omit to return all apps.',
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'apps',
+            ),
+            'properties' => 
+            array (
+              'apps' => 
+              array (
+                'type' => 'array',
+                'maxLength' => 100,
+                'items' => 
+                array (
+                  'type' => 'ref',
+                  'ref' => 'lex:app.bsky.unspecced.getAtmosphereApps#appCard',
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      'appCard' => 
+      array (
+        'type' => 'object',
+        'properties' => 
+        array (
+          'id' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 4096,
+          ),
+          'title' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 4096,
+          ),
+          'description' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 4096,
+          ),
+          'logo' => 
+          array (
+            'type' => 'string',
+            'format' => 'uri',
+            'maxLength' => 4096,
+            'description' => 'The app\'s logo, using its account avatar when available.',
+          ),
+          'banner' => 
+          array (
+            'type' => 'string',
+            'format' => 'uri',
+            'maxLength' => 4096,
+            'description' => 'The app\'s banner, using its account banner when available.',
+          ),
+          'url' => 
+          array (
+            'type' => 'string',
+            'format' => 'uri',
+            'maxLength' => 4096,
+          ),
+          'category' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 100,
+          ),
+          'profile' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:app.bsky.actor.defs#profileViewDetailed',
+            'description' => 'The app\'s optional Bluesky account profile. Omitted when no profile is configured or the profile is unavailable.',
+          ),
+        ),
+      ),
+    ),
+  ),
   'app.bsky.unspecced.getAtmosphereExploreArticleRecommendations' => 
   array (
     'lexicon' => 1,
@@ -33941,6 +34301,1147 @@ return array (
           array (
             'type' => 'string',
             'format' => 'at-uri',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'app.bsky.unspecced.getAtmosphereExploreTab' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'app.bsky.unspecced.getAtmosphereExploreTab',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'query',
+        'description' => 'Get Atmosphere Explore content. Articles and photo galleries are recommended when their algorithmic recommendations are enabled for the request, and curated otherwise; other sections are curated. Curated content is selected using the x-atproto-bsky-geo-country, x-atproto-bsky-geo-region, and x-atproto-bsky-topics request headers. Authentication is optional; authenticated requests include viewer-specific profile state.',
+        'parameters' => 
+        array (
+          'type' => 'params',
+          'properties' => 
+          array (
+            'langs' => 
+            array (
+              'type' => 'array',
+              'description' => 'Preferred languages for article and photo gallery recommendations when their algorithmic recommendations are enabled. Ignored otherwise.',
+              'items' => 
+              array (
+                'type' => 'string',
+                'format' => 'language',
+              ),
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'articles',
+              1 => 'publications',
+              2 => 'photos',
+              3 => 'livestreams',
+              4 => 'apps',
+            ),
+            'properties' => 
+            array (
+              'announcementBanner' => 
+              array (
+                'type' => 'ref',
+                'ref' => 'lex:app.bsky.unspecced.getAtmosphereExploreTab#announcementBanner',
+              ),
+              'articles' => 
+              array (
+                'type' => 'ref',
+                'ref' => 'lex:app.bsky.unspecced.getAtmosphereExploreTab#articleList',
+              ),
+              'publications' => 
+              array (
+                'type' => 'ref',
+                'ref' => 'lex:app.bsky.unspecced.getAtmosphereExploreTab#publicationList',
+              ),
+              'photos' => 
+              array (
+                'type' => 'ref',
+                'ref' => 'lex:app.bsky.unspecced.getAtmosphereExploreTab#galleryList',
+              ),
+              'livestreams' => 
+              array (
+                'type' => 'ref',
+                'ref' => 'lex:app.bsky.unspecced.getAtmosphereExploreTab#livestreamList',
+              ),
+              'apps' => 
+              array (
+                'type' => 'array',
+                'maxLength' => 100,
+                'items' => 
+                array (
+                  'type' => 'ref',
+                  'ref' => 'lex:app.bsky.unspecced.getAtmosphereExploreTab#appCard',
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      'articleList' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'items',
+        ),
+        'properties' => 
+        array (
+          'items' => 
+          array (
+            'type' => 'array',
+            'items' => 
+            array (
+              'type' => 'ref',
+              'ref' => 'lex:app.bsky.unspecced.getAtmosphereExploreTab#articleItem',
+            ),
+          ),
+          'recIdStr' => 
+          array (
+            'type' => 'string',
+            'description' => 'Snowflake for this list\'s recommendation, use when submitting recommendation events. Omitted when the list is not algorithmically recommended.',
+          ),
+        ),
+      ),
+      'publicationList' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'items',
+        ),
+        'properties' => 
+        array (
+          'items' => 
+          array (
+            'type' => 'array',
+            'items' => 
+            array (
+              'type' => 'ref',
+              'ref' => 'lex:app.bsky.unspecced.getAtmosphereExploreTab#publicationItem',
+            ),
+          ),
+          'recIdStr' => 
+          array (
+            'type' => 'string',
+            'description' => 'Snowflake for this list\'s recommendation, use when submitting recommendation events. Omitted when the list is not algorithmically recommended.',
+          ),
+        ),
+      ),
+      'galleryList' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'items',
+        ),
+        'properties' => 
+        array (
+          'items' => 
+          array (
+            'type' => 'array',
+            'items' => 
+            array (
+              'type' => 'ref',
+              'ref' => 'lex:app.bsky.unspecced.getAtmosphereExploreTab#galleryItem',
+            ),
+          ),
+          'recIdStr' => 
+          array (
+            'type' => 'string',
+            'description' => 'Snowflake for this list\'s recommendation, use when submitting recommendation events. Omitted when the list is not algorithmically recommended.',
+          ),
+        ),
+      ),
+      'livestreamList' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'items',
+        ),
+        'properties' => 
+        array (
+          'items' => 
+          array (
+            'type' => 'array',
+            'items' => 
+            array (
+              'type' => 'ref',
+              'ref' => 'lex:app.bsky.unspecced.getAtmosphereExploreTab#livestreamItem',
+            ),
+          ),
+          'recIdStr' => 
+          array (
+            'type' => 'string',
+            'description' => 'Snowflake for this list\'s recommendation, use when submitting recommendation events. Omitted when the list is not algorithmically recommended.',
+          ),
+        ),
+      ),
+      'articleItem' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'featured',
+          1 => 'view',
+        ),
+        'properties' => 
+        array (
+          'featured' => 
+          array (
+            'type' => 'boolean',
+            'description' => 'Deprecated. Retained for compatibility; always false.',
+          ),
+          'bskyPostRef' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:com.atproto.repo.strongRef',
+            'description' => 'The Bluesky post associated with the article, as declared by its author. The referenced post may not be available.',
+          ),
+          'viewBskyPost' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:app.bsky.feed.defs#postView',
+            'description' => 'The hydrated Bluesky post associated with the article, as declared by its author. Omitted when the post is unavailable to the viewer.',
+          ),
+          'view' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:app.bsky.embed.external#viewArticle',
+          ),
+        ),
+      ),
+      'publicationItem' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'featured',
+          1 => 'view',
+        ),
+        'properties' => 
+        array (
+          'featured' => 
+          array (
+            'type' => 'boolean',
+            'description' => 'Deprecated. Retained for compatibility; always false.',
+          ),
+          'view' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:app.bsky.embed.external#viewArticlePublication',
+          ),
+        ),
+      ),
+      'galleryItem' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'featured',
+          1 => 'view',
+        ),
+        'properties' => 
+        array (
+          'featured' => 
+          array (
+            'type' => 'boolean',
+            'description' => 'Deprecated. Retained for compatibility; always false.',
+          ),
+          'view' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:app.bsky.embed.external#viewGallery',
+          ),
+        ),
+      ),
+      'livestreamItem' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'featured',
+          1 => 'view',
+        ),
+        'properties' => 
+        array (
+          'featured' => 
+          array (
+            'type' => 'boolean',
+            'description' => 'Deprecated. Retained for compatibility; always false.',
+          ),
+          'bskyPostRef' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:com.atproto.repo.strongRef',
+            'description' => 'The Bluesky post that announced the livestream, as declared by its author. The referenced post may not be available.',
+          ),
+          'viewBskyPost' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:app.bsky.feed.defs#postView',
+            'description' => 'The hydrated Bluesky post that announced the livestream, as declared by its author. Omitted when the post is unavailable to the viewer.',
+          ),
+          'view' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:app.bsky.embed.external#viewLivestream',
+          ),
+        ),
+      ),
+      'announcementBanner' => 
+      array (
+        'type' => 'object',
+        'properties' => 
+        array (
+          'id' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 4096,
+          ),
+          'title' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 4096,
+          ),
+          'description' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 4096,
+          ),
+          'url' => 
+          array (
+            'type' => 'string',
+            'format' => 'uri',
+            'maxLength' => 4096,
+          ),
+          'image' => 
+          array (
+            'type' => 'string',
+            'format' => 'uri',
+            'maxLength' => 4096,
+          ),
+          'overlayColor' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 4096,
+          ),
+          'textColor' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 4096,
+          ),
+        ),
+      ),
+      'appCard' => 
+      array (
+        'type' => 'object',
+        'properties' => 
+        array (
+          'id' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 4096,
+          ),
+          'title' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 4096,
+          ),
+          'description' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 4096,
+          ),
+          'logo' => 
+          array (
+            'type' => 'string',
+            'format' => 'uri',
+            'maxLength' => 4096,
+            'description' => 'The profile avatar when available, otherwise the editorial logo.',
+          ),
+          'backgroundImage' => 
+          array (
+            'type' => 'string',
+            'format' => 'uri',
+            'maxLength' => 4096,
+            'description' => 'The profile banner when available, otherwise the editorial background image.',
+          ),
+          'overlayColor' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 4096,
+            'description' => 'Deprecated. Retained for compatibility.',
+          ),
+          'textColor' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 4096,
+            'description' => 'Deprecated. Retained for compatibility.',
+          ),
+          'url' => 
+          array (
+            'type' => 'string',
+            'format' => 'uri',
+            'maxLength' => 4096,
+          ),
+          'category' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 4096,
+          ),
+          'profile' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:app.bsky.actor.defs#profileViewDetailed',
+            'description' => 'The app\'s optional Bluesky account profile. Omitted when no profile is configured or the profile is unavailable.',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'app.bsky.unspecced.getAtmosphereTimeline' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'app.bsky.unspecced.getAtmosphereTimeline',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'query',
+        'description' => 'Get the authenticated viewer\'s Atmosphere activity timeline. Groups contain visible activities from the returned page.',
+        'parameters' => 
+        array (
+          'type' => 'params',
+          'properties' => 
+          array (
+            'cursor' => 
+            array (
+              'type' => 'string',
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'feed',
+            ),
+            'properties' => 
+            array (
+              'cursor' => 
+              array (
+                'type' => 'string',
+              ),
+              'feed' => 
+              array (
+                'type' => 'array',
+                'items' => 
+                array (
+                  'type' => 'union',
+                  'refs' => 
+                  array (
+                    0 => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityItem',
+                    1 => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityActorGroup',
+                    2 => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activitySubjectGroup',
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      'activityRecord' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'uri',
+          1 => 'cid',
+          2 => 'indexedAt',
+        ),
+        'properties' => 
+        array (
+          'uri' => 
+          array (
+            'type' => 'string',
+            'format' => 'at-uri',
+          ),
+          'cid' => 
+          array (
+            'type' => 'string',
+            'format' => 'cid',
+          ),
+          'indexedAt' => 
+          array (
+            'type' => 'string',
+            'format' => 'datetime',
+          ),
+        ),
+      ),
+      'viewerState' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'subscribed',
+        ),
+        'properties' => 
+        array (
+          'subscribed' => 
+          array (
+            'type' => 'boolean',
+          ),
+        ),
+      ),
+      'activityItem' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'record',
+          1 => 'collection',
+          2 => 'viewerState',
+        ),
+        'properties' => 
+        array (
+          'record' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityRecord',
+          ),
+          'collection' => 
+          array (
+            'type' => 'string',
+            'format' => 'nsid',
+          ),
+          'viewerState' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimeline#viewerState',
+          ),
+          'relatedActivity' => 
+          array (
+            'type' => 'array',
+            'description' => 'Collection-specific activity references targeting this item\'s record. Article creations with related activity remain standalone; only the parent item\'s view is hydrated.',
+            'items' => 
+            array (
+              'type' => 'ref',
+              'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityRelatedGroup',
+            ),
+          ),
+          'bskyPostRef' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:com.atproto.repo.strongRef',
+            'description' => 'The Bluesky post associated with the rendered article or livestream, as declared by its author. The referenced post may not be available.',
+          ),
+          'viewBskyPost' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:app.bsky.feed.defs#postView',
+            'description' => 'The hydrated Bluesky post associated with the rendered article or livestream, as declared by its author. Omitted when the post is unavailable to the viewer.',
+          ),
+          'view' => 
+          array (
+            'type' => 'union',
+            'refs' => 
+            array (
+              0 => 'lex:app.bsky.embed.external#viewArticle',
+              1 => 'lex:app.bsky.embed.external#viewArticlePublication',
+              2 => 'lex:app.bsky.embed.external#viewGallery',
+              3 => 'lex:app.bsky.embed.external#viewLivestream',
+              4 => 'lex:app.bsky.feed.defs#postView',
+            ),
+          ),
+        ),
+      ),
+      'activityActorGroup' => 
+      array (
+        'type' => 'object',
+        'description' => 'Activities by one actor in one collection, positioned at the newest group item. Only the newest item is hydrated. Article creations with related activity remain standalone.',
+        'required' => 
+        array (
+          0 => 'id',
+          1 => 'collection',
+          2 => 'indexedAt',
+          3 => 'actor',
+          4 => 'item',
+          5 => 'uris',
+        ),
+        'properties' => 
+        array (
+          'id' => 
+          array (
+            'type' => 'string',
+          ),
+          'collection' => 
+          array (
+            'type' => 'string',
+            'format' => 'nsid',
+          ),
+          'indexedAt' => 
+          array (
+            'type' => 'string',
+            'format' => 'datetime',
+          ),
+          'actor' => 
+          array (
+            'type' => 'string',
+            'format' => 'did',
+          ),
+          'item' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityItem',
+          ),
+          'uris' => 
+          array (
+            'type' => 'array',
+            'description' => 'All visible group item URIs, including the hydrated item, in newest-first timeline order.',
+            'minLength' => 2,
+            'items' => 
+            array (
+              'type' => 'string',
+              'format' => 'at-uri',
+            ),
+          ),
+        ),
+      ),
+      'activitySubject' => 
+      array (
+        'type' => 'object',
+        'description' => 'The shared target of grouped activities, not an activity itself.',
+        'required' => 
+        array (
+          0 => 'uri',
+          1 => 'viewerState',
+          2 => 'view',
+        ),
+        'properties' => 
+        array (
+          'uri' => 
+          array (
+            'type' => 'string',
+            'format' => 'at-uri',
+          ),
+          'viewerState' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimeline#viewerState',
+          ),
+          'bskyPostRef' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:com.atproto.repo.strongRef',
+            'description' => 'The author\'s declared Bluesky post for the target. The post may be unavailable.',
+          ),
+          'viewBskyPost' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:app.bsky.feed.defs#postView',
+            'description' => 'The hydrated Bluesky post declared by the target\'s author. Omitted when the post is unavailable to the viewer.',
+          ),
+          'view' => 
+          array (
+            'type' => 'union',
+            'refs' => 
+            array (
+              0 => 'lex:app.bsky.embed.external#viewArticle',
+              1 => 'lex:app.bsky.embed.external#viewArticlePublication',
+              2 => 'lex:app.bsky.embed.external#viewGallery',
+            ),
+          ),
+        ),
+      ),
+      'activityGroupItem' => 
+      array (
+        'type' => 'object',
+        'description' => 'An unhydrated group item. Its actor DID is the authority of its record URI.',
+        'required' => 
+        array (
+          0 => 'record',
+          1 => 'collection',
+        ),
+        'properties' => 
+        array (
+          'record' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityRecord',
+          ),
+          'collection' => 
+          array (
+            'type' => 'string',
+            'format' => 'nsid',
+          ),
+        ),
+      ),
+      'activityRelatedGroup' => 
+      array (
+        'type' => 'object',
+        'description' => 'Visible activities in one collection targeting the parent item\'s record, without a time window. Contains references and profiles only, not a shared subject or hydrated action views. Buckets follow newest-first first appearance.',
+        'required' => 
+        array (
+          0 => 'collection',
+          1 => 'activities',
+          2 => 'actors',
+        ),
+        'properties' => 
+        array (
+          'collection' => 
+          array (
+            'type' => 'string',
+            'format' => 'nsid',
+          ),
+          'activities' => 
+          array (
+            'type' => 'array',
+            'description' => 'Visible activity references in newest-first timeline order. Every activity has the bucket\'s collection.',
+            'minLength' => 1,
+            'items' => 
+            array (
+              'type' => 'ref',
+              'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityGroupItem',
+            ),
+          ),
+          'actors' => 
+          array (
+            'type' => 'array',
+            'description' => 'Unique actors in first-appearance order among the bucket\'s activities.',
+            'minLength' => 1,
+            'items' => 
+            array (
+              'type' => 'ref',
+              'ref' => 'lex:app.bsky.actor.defs#profileViewBasic',
+            ),
+          ),
+        ),
+      ),
+      'activitySubjectGroup' => 
+      array (
+        'type' => 'object',
+        'description' => 'Activities in one collection sharing a target, by at least two distinct actors, positioned at the newest group item. Article recommendations and shares group separately across the returned page without a time window. Article creations are not subject-group items. Publication subscriptions and gallery favorites retain age-based grouping windows.',
+        'required' => 
+        array (
+          0 => 'id',
+          1 => 'collection',
+          2 => 'indexedAt',
+          3 => 'subject',
+          4 => 'activities',
+          5 => 'actors',
+        ),
+        'properties' => 
+        array (
+          'id' => 
+          array (
+            'type' => 'string',
+          ),
+          'collection' => 
+          array (
+            'type' => 'string',
+            'format' => 'nsid',
+          ),
+          'indexedAt' => 
+          array (
+            'type' => 'string',
+            'format' => 'datetime',
+          ),
+          'subject' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activitySubject',
+          ),
+          'activities' => 
+          array (
+            'type' => 'array',
+            'description' => 'Visible group items in newest-first timeline order. Every activity has the group\'s collection.',
+            'minLength' => 2,
+            'items' => 
+            array (
+              'type' => 'ref',
+              'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityGroupItem',
+            ),
+          ),
+          'actors' => 
+          array (
+            'type' => 'array',
+            'description' => 'Unique actors in first-appearance order among group items. At least two distinct actors are required.',
+            'minLength' => 2,
+            'items' => 
+            array (
+              'type' => 'ref',
+              'ref' => 'lex:app.bsky.actor.defs#profileViewBasic',
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+  'app.bsky.unspecced.getAtmosphereTimelineV2' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'app.bsky.unspecced.getAtmosphereTimelineV2',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'query',
+        'description' => 'Get the requesting account\'s Atmosphere activity timeline, pre-grouped for rendering. Requires auth.',
+        'parameters' => 
+        array (
+          'type' => 'params',
+          'properties' => 
+          array (
+            'cursor' => 
+            array (
+              'type' => 'string',
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'feed',
+              1 => 'relatedViews',
+            ),
+            'properties' => 
+            array (
+              'cursor' => 
+              array (
+                'type' => 'string',
+              ),
+              'feed' => 
+              array (
+                'type' => 'array',
+                'description' => 'Activities and activity groups, sorted newest first by indexedAt. Groups and relatedActivity only contain activities from the same page of results. Activities by actors unavailable to the viewer are omitted before grouping. Clients should ignore entry types they do not recognize.',
+                'items' => 
+                array (
+                  'type' => 'union',
+                  'refs' => 
+                  array (
+                    0 => 'lex:app.bsky.unspecced.getAtmosphereTimelineV2#activityItem',
+                    1 => 'lex:app.bsky.unspecced.getAtmosphereTimelineV2#activityActorGroup',
+                    2 => 'lex:app.bsky.unspecced.getAtmosphereTimelineV2#activitySubjectGroup',
+                  ),
+                ),
+              ),
+              'relatedViews' => 
+              array (
+                'type' => 'array',
+                'description' => 'Reusable views referenced by feed entries. Views shared across entries appear once to avoid duplication. Always includes the profile of the actor of every activityItem and activityActorGroup, plus the profiles of at most the newest 3 distinct actors in each activitySubjectGroup and in each collection of an activityItem\'s relatedActivity. Ex: for a subject group of 12 recommendations, only the profiles of the 3 newest recommenders are included; clients can fetch the rest with app.bsky.actor.getProfiles.',
+                'items' => 
+                array (
+                  'type' => 'union',
+                  'refs' => 
+                  array (
+                    0 => 'lex:app.bsky.actor.defs#profileViewBasic',
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      'activityItem' => 
+      array (
+        'type' => 'object',
+        'description' => 'A single activity with its hydrated subject. An activity that creates content, such as publishing an article, is always a standalone item when other activities on the same page target that content; those activities are attached as relatedActivity. Activities whose subject is unavailable to the viewer are omitted from the timeline.',
+        'required' => 
+        array (
+          0 => 'ref',
+          1 => 'collection',
+          2 => 'indexedAt',
+          3 => 'actor',
+          4 => 'subject',
+        ),
+        'properties' => 
+        array (
+          'ref' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:com.atproto.repo.strongRef',
+          ),
+          'collection' => 
+          array (
+            'type' => 'string',
+            'format' => 'nsid',
+            'description' => 'The collection of the activity record. Ex: site.standard.graph.recommend.',
+          ),
+          'indexedAt' => 
+          array (
+            'type' => 'string',
+            'format' => 'datetime',
+            'description' => 'When the activity was indexed. Determines the item\'s position in the feed, even when relatedActivity contains newer activities.',
+          ),
+          'actor' => 
+          array (
+            'type' => 'string',
+            'format' => 'did',
+          ),
+          'subject' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimelineV2#activitySubject',
+          ),
+          'relatedActivity' => 
+          array (
+            'type' => 'array',
+            'description' => 'All available activities on the same page that target content created by this activity, newest first. Ex: recommendations of a newly published article. Only present on activities that create content. Activities targeting content created on an earlier page appear as their own feed entries instead.',
+            'items' => 
+            array (
+              'type' => 'ref',
+              'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimelineV2#activityItemRelatedActivity',
+            ),
+          ),
+        ),
+      ),
+      'activityItemRelatedActivity' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'ref',
+          1 => 'collection',
+          2 => 'indexedAt',
+          3 => 'actor',
+        ),
+        'properties' => 
+        array (
+          'ref' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:com.atproto.repo.strongRef',
+          ),
+          'collection' => 
+          array (
+            'type' => 'string',
+            'format' => 'nsid',
+          ),
+          'indexedAt' => 
+          array (
+            'type' => 'string',
+            'format' => 'datetime',
+          ),
+          'actor' => 
+          array (
+            'type' => 'string',
+            'format' => 'did',
+          ),
+        ),
+      ),
+      'activitySubject' => 
+      array (
+        'type' => 'object',
+        'description' => 'The hydrated content an activity targets. For activities that create content, such as publishing an article, the subject is the created record itself.',
+        'required' => 
+        array (
+          0 => 'ref',
+          1 => 'view',
+        ),
+        'properties' => 
+        array (
+          'ref' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:com.atproto.repo.strongRef',
+            'description' => 'The record backing the view. Ex: the site.standard.document of an article.',
+          ),
+          'view' => 
+          array (
+            'type' => 'union',
+            'refs' => 
+            array (
+              0 => 'lex:app.bsky.embed.external#viewArticle',
+              1 => 'lex:app.bsky.embed.external#viewArticlePublication',
+              2 => 'lex:app.bsky.embed.external#viewGallery',
+              3 => 'lex:app.bsky.embed.external#viewLivestream',
+            ),
+          ),
+          'bskyPostRef' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:com.atproto.repo.strongRef',
+            'description' => 'The Bluesky post associated with the subject, as declared by its author. The referenced post may not be available.',
+          ),
+          'bskyPostView' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:app.bsky.feed.defs#postView',
+            'description' => 'The hydrated Bluesky post associated with the subject. Omitted when the post is unavailable to the viewer. May reflect a newer version of the post than the CID in bskyPostRef.',
+          ),
+        ),
+      ),
+      'activityActorGroup' => 
+      array (
+        'type' => 'object',
+        'description' => 'Activities by one actor in one collection close together in time, such as several articles published by the same author. Activities that create content with relatedActivity are never grouped. Positioned in the feed at its newest activity.',
+        'required' => 
+        array (
+          0 => 'collection',
+          1 => 'indexedAt',
+          2 => 'actor',
+          3 => 'subjects',
+          4 => 'activities',
+        ),
+        'properties' => 
+        array (
+          'collection' => 
+          array (
+            'type' => 'string',
+            'format' => 'nsid',
+          ),
+          'indexedAt' => 
+          array (
+            'type' => 'string',
+            'format' => 'datetime',
+            'description' => 'When the group\'s newest activity was indexed.',
+          ),
+          'actor' => 
+          array (
+            'type' => 'string',
+            'format' => 'did',
+          ),
+          'subjects' => 
+          array (
+            'type' => 'array',
+            'description' => 'Hydrated subjects of the group\'s activities, newest first. Currently only the newest subject is included; clients can hydrate the rest from the subject URIs in activities.',
+            'minLength' => 1,
+            'items' => 
+            array (
+              'type' => 'ref',
+              'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimelineV2#activitySubject',
+            ),
+          ),
+          'activities' => 
+          array (
+            'type' => 'array',
+            'description' => 'All activities in the group, newest first.',
+            'minLength' => 2,
+            'items' => 
+            array (
+              'type' => 'ref',
+              'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimelineV2#activityActorGroupItem',
+            ),
+          ),
+        ),
+      ),
+      'activityActorGroupItem' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'ref',
+          1 => 'indexedAt',
+          2 => 'subject',
+        ),
+        'properties' => 
+        array (
+          'ref' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:com.atproto.repo.strongRef',
+          ),
+          'indexedAt' => 
+          array (
+            'type' => 'string',
+            'format' => 'datetime',
+          ),
+          'subject' => 
+          array (
+            'type' => 'string',
+            'format' => 'at-uri',
+            'description' => 'The content the activity targets. Matches ref.uri for activities that create content.',
+          ),
+        ),
+      ),
+      'activitySubjectGroup' => 
+      array (
+        'type' => 'object',
+        'description' => 'Activities by at least two actors in one collection targeting the same subject, such as several recommendations of an article published on an earlier page. Positioned in the feed at its newest activity.',
+        'required' => 
+        array (
+          0 => 'collection',
+          1 => 'indexedAt',
+          2 => 'subject',
+          3 => 'activities',
+        ),
+        'properties' => 
+        array (
+          'collection' => 
+          array (
+            'type' => 'string',
+            'format' => 'nsid',
+          ),
+          'indexedAt' => 
+          array (
+            'type' => 'string',
+            'format' => 'datetime',
+            'description' => 'When the group\'s newest activity was indexed.',
+          ),
+          'subject' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimelineV2#activitySubject',
+          ),
+          'activities' => 
+          array (
+            'type' => 'array',
+            'description' => 'All activities in the group, newest first.',
+            'minLength' => 2,
+            'items' => 
+            array (
+              'type' => 'ref',
+              'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimelineV2#activitySubjectGroupItem',
+            ),
+          ),
+        ),
+      ),
+      'activitySubjectGroupItem' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'ref',
+          1 => 'indexedAt',
+          2 => 'actor',
+        ),
+        'properties' => 
+        array (
+          'ref' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:com.atproto.repo.strongRef',
+          ),
+          'indexedAt' => 
+          array (
+            'type' => 'string',
+            'format' => 'datetime',
+          ),
+          'actor' => 
+          array (
+            'type' => 'string',
+            'format' => 'did',
           ),
         ),
       ),

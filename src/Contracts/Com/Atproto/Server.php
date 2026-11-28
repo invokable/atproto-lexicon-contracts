@@ -36,6 +36,7 @@ interface Server
     public const requestEmailConfirmation = 'com.atproto.server.requestEmailConfirmation';
     public const requestEmailUpdate = 'com.atproto.server.requestEmailUpdate';
     public const requestPasswordReset = 'com.atproto.server.requestPasswordReset';
+    public const reserveKemKey = 'com.atproto.server.reserveKemKey';
     public const reserveSigningKey = 'com.atproto.server.reserveSigningKey';
     public const resetPassword = 'com.atproto.server.resetPassword';
     public const revokeAppPassword = 'com.atproto.server.revokeAppPassword';
@@ -234,6 +235,16 @@ interface Server
      */
     #[Post, NSID(self::requestPasswordReset)]
     public function requestPasswordReset(string $email);
+
+    /**
+     * Reserve a KEM key, for use with account creation. Its public key is published as the account's #atproto_kem verification method, which is used to establish shared secrets for spaces. Necessary so that a DID PLC operation can be constructed before the account exists. Counterpart to com.atproto.server.reserveSigningKey. Implemented by PDS.
+     *
+     * @return array{kemKey: string}
+     *
+     * @link https://docs.bsky.app/docs/api/com-atproto-server-reserve-kem-key
+     */
+    #[Post, NSID(self::reserveKemKey)]
+    public function reserveKemKey(#[Format('did')] ?string $did = null);
 
     /**
      * Reserve a repo signing key, for use with account creation. Necessary so that a DID PLC update operation can be constructed during an account migraiton. Public and does not require auth; implemented by PDS. NOTE: this endpoint may change when full account migration is implemented.
