@@ -28,6 +28,7 @@ interface Feed
     public const getLikes = 'app.bsky.feed.getLikes';
     public const getListFeed = 'app.bsky.feed.getListFeed';
     public const getPostThread = 'app.bsky.feed.getPostThread';
+    public const getPostVersions = 'app.bsky.feed.getPostVersions';
     public const getPosts = 'app.bsky.feed.getPosts';
     public const getQuotes = 'app.bsky.feed.getQuotes';
     public const getRepostedBy = 'app.bsky.feed.getRepostedBy';
@@ -148,9 +149,19 @@ interface Feed
     public function getPostThread(#[Format('at-uri')] string $uri, ?int $depth = 6, ?int $parentHeight = 80);
 
     /**
+     * Get the version history of a post. Only versions the AppView accepted as valid edits are included.
+     *
+     * @return array{uri: string, versions: array{uri: string, cid: string, author: array, record: mixed, embed: array, bookmarkCount: int, replyCount: int, repostCount: int, likeCount: int, quoteCount: int, indexedAt: string, editedAt: string, viewer: array, labels: array, threadgate: array, debug: mixed}[]}
+     *
+     * @link https://docs.bsky.app/docs/api/app-bsky-feed-get-post-versions
+     */
+    #[Get, NSID(self::getPostVersions)]
+    public function getPostVersions(#[Format('at-uri')] string $uri);
+
+    /**
      * Gets post views for a specified list of posts (by AT-URI). This is sometimes referred to as 'hydrating' a 'feed skeleton'.
      *
-     * @return array{posts: array{uri: string, cid: string, author: array, record: mixed, embed: array, bookmarkCount: int, replyCount: int, repostCount: int, likeCount: int, quoteCount: int, indexedAt: string, viewer: array, labels: array, threadgate: array, debug: mixed}[]}
+     * @return array{posts: array{uri: string, cid: string, author: array, record: mixed, embed: array, bookmarkCount: int, replyCount: int, repostCount: int, likeCount: int, quoteCount: int, indexedAt: string, editedAt: string, viewer: array, labels: array, threadgate: array, debug: mixed}[]}
      *
      * @link https://docs.bsky.app/docs/api/app-bsky-feed-get-posts
      */
@@ -160,7 +171,7 @@ interface Feed
     /**
      * Get a list of quotes for a given post.
      *
-     * @return array{uri: string, cid: string, cursor: string, posts: array{uri: string, cid: string, author: array, record: mixed, embed: array, bookmarkCount: int, replyCount: int, repostCount: int, likeCount: int, quoteCount: int, indexedAt: string, viewer: array, labels: array, threadgate: array, debug: mixed}[]}
+     * @return array{uri: string, cid: string, cursor: string, posts: array{uri: string, cid: string, author: array, record: mixed, embed: array, bookmarkCount: int, replyCount: int, repostCount: int, likeCount: int, quoteCount: int, indexedAt: string, editedAt: string, viewer: array, labels: array, threadgate: array, debug: mixed}[]}
      *
      * @link https://docs.bsky.app/docs/api/app-bsky-feed-get-quotes
      */
@@ -200,7 +211,7 @@ interface Feed
     /**
      * Find posts matching search criteria, returning views of those posts. Note that this API endpoint may require authentication (eg, not public) for some service providers and implementations.
      *
-     * @return array{cursor: string, hitsTotal: int, posts: array{uri: string, cid: string, author: array, record: mixed, embed: array, bookmarkCount: int, replyCount: int, repostCount: int, likeCount: int, quoteCount: int, indexedAt: string, viewer: array, labels: array, threadgate: array, debug: mixed}[]}
+     * @return array{cursor: string, hitsTotal: int, posts: array{uri: string, cid: string, author: array, record: mixed, embed: array, bookmarkCount: int, replyCount: int, repostCount: int, likeCount: int, quoteCount: int, indexedAt: string, editedAt: string, viewer: array, labels: array, threadgate: array, debug: mixed}[]}
      *
      * @link https://docs.bsky.app/docs/api/app-bsky-feed-search-posts
      */
@@ -210,7 +221,7 @@ interface Feed
     /**
      * Find posts matching a search query or filters, returning search hits for matching post records.
      *
-     * @return array{cursor: string, hitsTotal: int, posts: array{uri: string, cid: string, author: array, record: mixed, embed: array, bookmarkCount: int, replyCount: int, repostCount: int, likeCount: int, quoteCount: int, indexedAt: string, viewer: array, labels: array, threadgate: array, debug: mixed}[], detectedQueryLanguages: array}
+     * @return array{cursor: string, hitsTotal: int, posts: array{uri: string, cid: string, author: array, record: mixed, embed: array, bookmarkCount: int, replyCount: int, repostCount: int, likeCount: int, quoteCount: int, indexedAt: string, editedAt: string, viewer: array, labels: array, threadgate: array, debug: mixed}[], detectedQueryLanguages: array}
      *
      * @link https://docs.bsky.app/docs/api/app-bsky-feed-search-posts-v2
      */
