@@ -18,5 +18,4 @@ abstract class AbstractPolicy
 {
     public const NSID = 'com.atproto.personalspace.policy';
 
-
 }
