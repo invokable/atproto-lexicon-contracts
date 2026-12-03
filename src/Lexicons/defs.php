@@ -1971,6 +1971,427 @@ return array (
       ),
     ),
   ),
+  'com.atproto.managedspace.checkAccess' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.managedspace.checkAccess',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'query',
+        'description' => 'Check an account\'s read and write access to a managed space. Called by the space host, implemented by the space\'s managing app. Requires service auth.',
+        'parameters' => 
+        array (
+          'type' => 'params',
+          'required' => 
+          array (
+            0 => 'space',
+          ),
+          'properties' => 
+          array (
+            'space' => 
+            array (
+              'type' => 'string',
+              'format' => 'space-ref',
+            ),
+            'repo' => 
+            array (
+              'type' => 'string',
+              'format' => 'did',
+            ),
+            'clientId' => 
+            array (
+              'type' => 'string',
+              'format' => 'uri',
+              'description' => 'OAuth client ID of the requesting app, if attested.',
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'read',
+              1 => 'write',
+            ),
+            'properties' => 
+            array (
+              'read' => 
+              array (
+                'type' => 'boolean',
+              ),
+              'write' => 
+              array (
+                'type' => 'boolean',
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.managedspace.policy' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.managedspace.policy',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'object',
+        'description' => 'Space policy that delegates access decisions to an external app through checkAccess.',
+        'required' => 
+        array (
+          0 => 'managingApp',
+        ),
+        'properties' => 
+        array (
+          'managingApp' => 
+          array (
+            'type' => 'string',
+            'description' => 'The `did#serviceId` reference of the managing app.',
+          ),
+          'publishPolicy' => 
+          array (
+            'type' => 'boolean',
+            'default' => false,
+            'description' => 'Publish the policy as a com.atproto.space.policy record in the space.',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.memberspace.defs' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.memberspace.defs',
+    'defs' => 
+    array (
+      'member' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'did',
+          1 => 'read',
+          2 => 'write',
+        ),
+        'properties' => 
+        array (
+          'did' => 
+          array (
+            'type' => 'string',
+            'format' => 'did',
+          ),
+          'read' => 
+          array (
+            'type' => 'boolean',
+          ),
+          'write' => 
+          array (
+            'type' => 'boolean',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.memberspace.listMembers' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.memberspace.listMembers',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'query',
+        'description' => 'List the members of a space with a memberspace policy. Requires auth as the space authority, implemented by PDS.',
+        'parameters' => 
+        array (
+          'type' => 'params',
+          'required' => 
+          array (
+            0 => 'space',
+          ),
+          'properties' => 
+          array (
+            'space' => 
+            array (
+              'type' => 'string',
+              'format' => 'space-ref',
+            ),
+            'limit' => 
+            array (
+              'type' => 'integer',
+              'minimum' => 1,
+              'maximum' => 1000,
+              'default' => 100,
+            ),
+            'cursor' => 
+            array (
+              'type' => 'string',
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'members',
+            ),
+            'properties' => 
+            array (
+              'cursor' => 
+              array (
+                'type' => 'string',
+              ),
+              'members' => 
+              array (
+                'type' => 'array',
+                'items' => 
+                array (
+                  'type' => 'ref',
+                  'ref' => 'lex:com.atproto.memberspace.defs#member',
+                ),
+              ),
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'SpaceNotFound',
+          ),
+          1 => 
+          array (
+            'name' => 'NotAuthorized',
+          ),
+          2 => 
+          array (
+            'name' => 'PolicyMismatch',
+            'description' => 'The space does not have a memberspace policy.',
+          ),
+          3 => 
+          array (
+            'name' => 'InvalidCursor',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.memberspace.member' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.memberspace.member',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'record',
+        'description' => 'A published entry in a space\'s member list, keyed by the member\'s DID. Only authoritative in the space authority\'s repo.',
+        'key' => 'any',
+        'record' => 
+        array (
+          'type' => 'object',
+          'required' => 
+          array (
+            0 => 'read',
+            1 => 'write',
+          ),
+          'properties' => 
+          array (
+            'read' => 
+            array (
+              'type' => 'boolean',
+            ),
+            'write' => 
+            array (
+              'type' => 'boolean',
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.memberspace.policy' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.memberspace.policy',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'object',
+        'description' => 'Space policy that grants access based on a member list.',
+        'properties' => 
+        array (
+          'publicRead' => 
+          array (
+            'type' => 'boolean',
+            'default' => false,
+            'description' => 'If true, anyone may read the space. Otherwise, only members with read access.',
+          ),
+          'publicWrite' => 
+          array (
+            'type' => 'boolean',
+            'default' => false,
+            'description' => 'If true, any account\'s writes are tracked in the writer set, except members without write access. Otherwise, only members with write access.',
+          ),
+          'allowedApps' => 
+          array (
+            'type' => 'array',
+            'description' => 'If set, only these apps (by OAuth client ID) may read the space.',
+            'items' => 
+            array (
+              'type' => 'string',
+              'format' => 'uri',
+            ),
+          ),
+          'publishPolicy' => 
+          array (
+            'type' => 'boolean',
+            'default' => false,
+            'description' => 'Publish the policy as a com.atproto.space.policy record in the space.',
+          ),
+          'publishMembers' => 
+          array (
+            'type' => 'boolean',
+            'default' => false,
+            'description' => 'Publish the member list as com.atproto.memberspace.member records in the space.',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.memberspace.putMembers' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.memberspace.putMembers',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'procedure',
+        'description' => 'Add members to a space, or update existing members\' access, in a single commit. Requires auth as the space authority, implemented by PDS.',
+        'input' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'space',
+              1 => 'members',
+            ),
+            'properties' => 
+            array (
+              'space' => 
+              array (
+                'type' => 'string',
+                'format' => 'space-ref',
+              ),
+              'members' => 
+              array (
+                'type' => 'array',
+                'maxLength' => 100,
+                'items' => 
+                array (
+                  'type' => 'ref',
+                  'ref' => 'lex:com.atproto.memberspace.defs#member',
+                ),
+              ),
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'SpaceNotFound',
+          ),
+          1 => 
+          array (
+            'name' => 'NotAuthorized',
+          ),
+          2 => 
+          array (
+            'name' => 'PolicyMismatch',
+            'description' => 'The space does not have a memberspace policy.',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.memberspace.removeMembers' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.memberspace.removeMembers',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'procedure',
+        'description' => 'Remove members from a space in a single commit. DIDs that are not members are ignored. Requires auth as the space authority, implemented by PDS.',
+        'input' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'space',
+              1 => 'dids',
+            ),
+            'properties' => 
+            array (
+              'space' => 
+              array (
+                'type' => 'string',
+                'format' => 'space-ref',
+              ),
+              'dids' => 
+              array (
+                'type' => 'array',
+                'maxLength' => 100,
+                'items' => 
+                array (
+                  'type' => 'string',
+                  'format' => 'did',
+                ),
+              ),
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'SpaceNotFound',
+          ),
+          1 => 
+          array (
+            'name' => 'NotAuthorized',
+          ),
+          2 => 
+          array (
+            'name' => 'PolicyMismatch',
+            'description' => 'The space does not have a memberspace policy.',
+          ),
+        ),
+      ),
+    ),
+  ),
   'com.atproto.moderation.createReport' => 
   array (
     'lexicon' => 1,
@@ -2206,6 +2627,22 @@ return array (
           0 => 'account',
           1 => 'record',
           2 => 'chat',
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.personalspace.policy' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.personalspace.policy',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'object',
+        'description' => 'Space policy for personal data that only the space authority and authorized apps can read, such as bookmarks or drafts.',
+        'properties' => 
+        array (
         ),
       ),
     ),
@@ -4873,6 +5310,2563 @@ return array (
           2 => 
           array (
             'name' => 'TokenRequired',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.applyWrites' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.applyWrites',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'procedure',
+        'description' => 'Apply a batch transaction of creates, updates, and deletes to a space repo. Requires auth, implemented by PDS.',
+        'input' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'space',
+              1 => 'repo',
+              2 => 'writes',
+            ),
+            'properties' => 
+            array (
+              'space' => 
+              array (
+                'type' => 'string',
+                'format' => 'space-ref',
+              ),
+              'repo' => 
+              array (
+                'type' => 'string',
+                'format' => 'did',
+              ),
+              'validate' => 
+              array (
+                'type' => 'boolean',
+                'description' => 'Can be set to \'false\' to skip Lexicon schema validation of record data across all operations, \'true\' to require it, or leave unset to validate only for known Lexicons.',
+              ),
+              'writes' => 
+              array (
+                'type' => 'array',
+                'items' => 
+                array (
+                  'type' => 'union',
+                  'refs' => 
+                  array (
+                    0 => 'lex:com.atproto.space.applyWrites#create',
+                    1 => 'lex:com.atproto.space.applyWrites#update',
+                    2 => 'lex:com.atproto.space.applyWrites#delete',
+                  ),
+                  'closed' => true,
+                ),
+              ),
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'properties' => 
+            array (
+              'results' => 
+              array (
+                'type' => 'array',
+                'items' => 
+                array (
+                  'type' => 'union',
+                  'refs' => 
+                  array (
+                    0 => 'lex:com.atproto.space.applyWrites#createResult',
+                    1 => 'lex:com.atproto.space.applyWrites#updateResult',
+                    2 => 'lex:com.atproto.space.applyWrites#deleteResult',
+                  ),
+                  'closed' => true,
+                ),
+              ),
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'SpaceNotFound',
+          ),
+          1 => 
+          array (
+            'name' => 'RecordNotFound',
+          ),
+          2 => 
+          array (
+            'name' => 'RecordAlreadyExists',
+          ),
+        ),
+      ),
+      'create' => 
+      array (
+        'type' => 'object',
+        'description' => 'Operation which creates a new record.',
+        'required' => 
+        array (
+          0 => 'collection',
+          1 => 'value',
+        ),
+        'properties' => 
+        array (
+          'collection' => 
+          array (
+            'type' => 'string',
+            'format' => 'nsid',
+          ),
+          'rkey' => 
+          array (
+            'type' => 'string',
+            'format' => 'record-key',
+          ),
+          'value' => 
+          array (
+            'type' => 'unknown',
+          ),
+        ),
+      ),
+      'update' => 
+      array (
+        'type' => 'object',
+        'description' => 'Operation which updates an existing record.',
+        'required' => 
+        array (
+          0 => 'collection',
+          1 => 'rkey',
+          2 => 'value',
+        ),
+        'properties' => 
+        array (
+          'collection' => 
+          array (
+            'type' => 'string',
+            'format' => 'nsid',
+          ),
+          'rkey' => 
+          array (
+            'type' => 'string',
+            'format' => 'record-key',
+          ),
+          'value' => 
+          array (
+            'type' => 'unknown',
+          ),
+        ),
+      ),
+      'delete' => 
+      array (
+        'type' => 'object',
+        'description' => 'Operation which deletes an existing record.',
+        'required' => 
+        array (
+          0 => 'collection',
+          1 => 'rkey',
+        ),
+        'properties' => 
+        array (
+          'collection' => 
+          array (
+            'type' => 'string',
+            'format' => 'nsid',
+          ),
+          'rkey' => 
+          array (
+            'type' => 'string',
+            'format' => 'record-key',
+          ),
+        ),
+      ),
+      'createResult' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'uri',
+          1 => 'cid',
+        ),
+        'properties' => 
+        array (
+          'uri' => 
+          array (
+            'type' => 'string',
+            'format' => 'at-uri',
+          ),
+          'cid' => 
+          array (
+            'type' => 'string',
+            'format' => 'cid',
+          ),
+          'validationStatus' => 
+          array (
+            'type' => 'string',
+            'knownValues' => 
+            array (
+              0 => 'valid',
+              1 => 'unknown',
+            ),
+          ),
+        ),
+      ),
+      'updateResult' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'uri',
+          1 => 'cid',
+        ),
+        'properties' => 
+        array (
+          'uri' => 
+          array (
+            'type' => 'string',
+            'format' => 'at-uri',
+          ),
+          'cid' => 
+          array (
+            'type' => 'string',
+            'format' => 'cid',
+          ),
+          'validationStatus' => 
+          array (
+            'type' => 'string',
+            'knownValues' => 
+            array (
+              0 => 'valid',
+              1 => 'unknown',
+            ),
+          ),
+        ),
+      ),
+      'deleteResult' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+        ),
+        'properties' => 
+        array (
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.authorizeSpaceSync' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.authorizeSpaceSync',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'procedure',
+        'description' => 'Authorize syncing a space, returning a new credential for reading data across it and the space\'s current revision, and optionally registering for notifications of updates to it. Depending on the space\'s policy, a delegation token and/or client attestation may be required. Implemented by the space host.',
+        'input' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'space',
+              1 => 'credentialKey',
+            ),
+            'properties' => 
+            array (
+              'space' => 
+              array (
+                'type' => 'string',
+                'format' => 'space-ref',
+              ),
+              'credentialKey' => 
+              array (
+                'type' => 'string',
+                'description' => 'P-256 did:key that the credential is bound to.',
+              ),
+              'delegationToken' => 
+              array (
+                'type' => 'string',
+                'description' => 'Obtained from getDelegationToken.',
+              ),
+              'clientAttestation' => 
+              array (
+                'type' => 'string',
+              ),
+              'notify' => 
+              array (
+                'type' => 'ref',
+                'ref' => 'lex:com.atproto.space.authorizeSpaceSync#notify',
+                'description' => 'Register an endpoint to be notified of updates to the space via notifySpaceUpdate. The registration stays active while this credential is valid. After it expires, the endpoint receives only a prompt to reauthorize, or notice of the space\'s deletion.',
+              ),
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'credential',
+            ),
+            'properties' => 
+            array (
+              'credential' => 
+              array (
+                'type' => 'string',
+              ),
+              'spaceRev' => 
+              array (
+                'type' => 'string',
+                'format' => 'tid',
+                'description' => 'The space\'s current revision. Omitted before the space\'s first update.',
+              ),
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'SpaceNotFound',
+            'description' => 'May also be returned in place of AccountNotAuthorized, to avoid revealing that the space exists.',
+          ),
+          1 => 
+          array (
+            'name' => 'SpaceDeleted',
+          ),
+          2 => 
+          array (
+            'name' => 'AccountNotAuthorized',
+          ),
+          3 => 
+          array (
+            'name' => 'AppNotAuthorized',
+          ),
+          4 => 
+          array (
+            'name' => 'NotAuthorized',
+            'description' => 'Generic refusal. May be returned in place of AccountNotAuthorized or AppNotAuthorized.',
+          ),
+          5 => 
+          array (
+            'name' => 'InvalidDelegationToken',
+          ),
+          6 => 
+          array (
+            'name' => 'InvalidClientAttestation',
+          ),
+          7 => 
+          array (
+            'name' => 'RegistrationNotConfirmed',
+            'description' => 'The notify endpoint did not confirm the registration.',
+          ),
+          8 => 
+          array (
+            'name' => 'RepoTakendown',
+            'description' => 'The space authority has been taken down.',
+          ),
+          9 => 
+          array (
+            'name' => 'RepoDeactivated',
+            'description' => 'The space authority has been deactivated.',
+          ),
+        ),
+      ),
+      'notify' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'endpoint',
+          1 => 'token',
+        ),
+        'properties' => 
+        array (
+          'endpoint' => 
+          array (
+            'type' => 'string',
+            'format' => 'uri',
+            'description' => 'Base HTTPS URL that notification methods are called against.',
+          ),
+          'token' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 512,
+            'description' => 'Opaque secret, included in the body of each request to the endpoint. The endpoint and token together identify the registration, so the token should stay the same across authorizations.',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.clearRecords' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.clearRecords',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'procedure',
+        'description' => 'Delete all records in the authenticated account\'s space repo. In the space authority\'s repo, records published from the space\'s configuration (such as its policy) are kept. Requires auth, implemented by PDS.',
+        'input' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'space',
+              1 => 'repo',
+            ),
+            'properties' => 
+            array (
+              'space' => 
+              array (
+                'type' => 'string',
+                'format' => 'space-ref',
+              ),
+              'repo' => 
+              array (
+                'type' => 'string',
+                'format' => 'did',
+              ),
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'properties' => 
+            array (
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.confirmRegistration' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.confirmRegistration',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'procedure',
+        'description' => 'Confirm a new notification registration. Called by the space host on an endpoint passed to authorizeSpaceSync, before registering it. The syncing service checks that it issued the token for the space, and echoes back the challenge.',
+        'input' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'space',
+              1 => 'token',
+              2 => 'challenge',
+            ),
+            'properties' => 
+            array (
+              'space' => 
+              array (
+                'type' => 'string',
+                'format' => 'space-ref',
+              ),
+              'token' => 
+              array (
+                'type' => 'string',
+                'maxLength' => 512,
+              ),
+              'challenge' => 
+              array (
+                'type' => 'string',
+                'maxLength' => 512,
+              ),
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'challenge',
+            ),
+            'properties' => 
+            array (
+              'challenge' => 
+              array (
+                'type' => 'string',
+                'maxLength' => 512,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.createRecord' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.createRecord',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'procedure',
+        'description' => 'Create a single new record in a space repo. Requires auth, implemented by PDS.',
+        'input' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'space',
+              1 => 'repo',
+              2 => 'collection',
+              3 => 'record',
+            ),
+            'properties' => 
+            array (
+              'space' => 
+              array (
+                'type' => 'string',
+                'format' => 'space-ref',
+              ),
+              'repo' => 
+              array (
+                'type' => 'string',
+                'format' => 'did',
+              ),
+              'collection' => 
+              array (
+                'type' => 'string',
+                'format' => 'nsid',
+              ),
+              'rkey' => 
+              array (
+                'type' => 'string',
+                'format' => 'record-key',
+              ),
+              'validate' => 
+              array (
+                'type' => 'boolean',
+                'description' => 'Can be set to \'false\' to skip Lexicon schema validation of record data, \'true\' to require it, or leave unset to validate only for known Lexicons.',
+              ),
+              'record' => 
+              array (
+                'type' => 'unknown',
+                'description' => 'The record itself. Must contain a $type field.',
+              ),
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'uri',
+              1 => 'cid',
+            ),
+            'properties' => 
+            array (
+              'uri' => 
+              array (
+                'type' => 'string',
+                'format' => 'at-uri',
+              ),
+              'cid' => 
+              array (
+                'type' => 'string',
+                'format' => 'cid',
+              ),
+              'validationStatus' => 
+              array (
+                'type' => 'string',
+                'knownValues' => 
+                array (
+                  0 => 'valid',
+                  1 => 'unknown',
+                ),
+              ),
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'SpaceNotFound',
+          ),
+          1 => 
+          array (
+            'name' => 'RecordAlreadyExists',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.createSpace' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.createSpace',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'procedure',
+        'description' => 'Create a new space, with the authenticated account as its authority. Requires auth, implemented by PDS.',
+        'input' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'spaceType',
+              1 => 'policy',
+            ),
+            'properties' => 
+            array (
+              'spaceType' => 
+              array (
+                'type' => 'string',
+                'format' => 'nsid',
+              ),
+              'skey' => 
+              array (
+                'type' => 'string',
+                'format' => 'record-key',
+                'description' => 'Space key. Generated as a TID if not provided.',
+              ),
+              'policy' => 
+              array (
+                'type' => 'union',
+                'description' => 'PDSes must support all of the listed policies. Other space hosts may support only some of them, and any host may support policies beyond those listed.',
+                'refs' => 
+                array (
+                  0 => 'lex:com.atproto.personalspace.policy',
+                  1 => 'lex:com.atproto.memberspace.policy',
+                  2 => 'lex:com.atproto.managedspace.policy',
+                ),
+              ),
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'space',
+            ),
+            'properties' => 
+            array (
+              'space' => 
+              array (
+                'type' => 'string',
+                'format' => 'space-ref',
+              ),
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'SpaceAlreadyExists',
+          ),
+          1 => 
+          array (
+            'name' => 'UnsupportedPolicy',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.defs' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.defs',
+    'defs' => 
+    array (
+      'commit' => 
+      array (
+        'type' => 'object',
+        'description' => 'Commit to the current state of a space repo. Not signed; authenticated by the repo host with a MAC instead.',
+        'required' => 
+        array (
+          0 => 'ver',
+          1 => 'repo',
+          2 => 'space',
+          3 => 'rev',
+          4 => 'data',
+        ),
+        'properties' => 
+        array (
+          'ver' => 
+          array (
+            'type' => 'integer',
+            'description' => 'Commit format version, currently 1.',
+          ),
+          'repo' => 
+          array (
+            'type' => 'string',
+            'format' => 'did',
+          ),
+          'space' => 
+          array (
+            'type' => 'string',
+            'format' => 'space-ref',
+          ),
+          'rev' => 
+          array (
+            'type' => 'string',
+            'format' => 'tid',
+          ),
+          'data' => 
+          array (
+            'type' => 'bytes',
+            'description' => 'SHA-256 digest of the repo\'s LtHash state.',
+          ),
+        ),
+      ),
+      'repoWrite' => 
+      array (
+        'type' => 'object',
+        'description' => 'A repo in the space advanced to a new revision.',
+        'required' => 
+        array (
+          0 => 'repo',
+          1 => 'repoRev',
+          2 => 'data',
+          3 => 'spaceRev',
+        ),
+        'properties' => 
+        array (
+          'repo' => 
+          array (
+            'type' => 'string',
+            'format' => 'did',
+          ),
+          'repoRev' => 
+          array (
+            'type' => 'string',
+            'format' => 'tid',
+          ),
+          'data' => 
+          array (
+            'type' => 'bytes',
+            'description' => 'SHA-256 digest of the repo\'s LtHash state.',
+          ),
+          'spaceRev' => 
+          array (
+            'type' => 'string',
+            'format' => 'tid',
+            'description' => 'The space revision at which this update was sequenced.',
+          ),
+          'prevSpaceRev' => 
+          array (
+            'type' => 'string',
+            'format' => 'tid',
+            'description' => 'The space revision before this update, if any. Set in notifySpaceUpdate, where a gap indicates missed notifications, which can be recovered with listWriters.',
+          ),
+        ),
+      ),
+      'repoRemoved' => 
+      array (
+        'type' => 'object',
+        'description' => 'A repo was removed from the writer set.',
+        'required' => 
+        array (
+          0 => 'repo',
+          1 => 'spaceRev',
+        ),
+        'properties' => 
+        array (
+          'repo' => 
+          array (
+            'type' => 'string',
+            'format' => 'did',
+          ),
+          'spaceRev' => 
+          array (
+            'type' => 'string',
+            'format' => 'tid',
+            'description' => 'The space revision at which this update was sequenced.',
+          ),
+          'prevSpaceRev' => 
+          array (
+            'type' => 'string',
+            'format' => 'tid',
+            'description' => 'The space revision before this update, if any. Set in notifySpaceUpdate, where a gap indicates missed notifications, which can be recovered with listWriters.',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.deleteRecord' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.deleteRecord',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'procedure',
+        'description' => 'Delete a record from a space repo, or ensure it doesn\'t exist. Requires auth, implemented by PDS.',
+        'input' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'space',
+              1 => 'repo',
+              2 => 'collection',
+              3 => 'rkey',
+            ),
+            'properties' => 
+            array (
+              'space' => 
+              array (
+                'type' => 'string',
+                'format' => 'space-ref',
+              ),
+              'repo' => 
+              array (
+                'type' => 'string',
+                'format' => 'did',
+              ),
+              'collection' => 
+              array (
+                'type' => 'string',
+                'format' => 'nsid',
+              ),
+              'rkey' => 
+              array (
+                'type' => 'string',
+                'format' => 'record-key',
+              ),
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'properties' => 
+            array (
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'SpaceNotFound',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.deleteSpace' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.deleteSpace',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'procedure',
+        'description' => 'Delete a space, along with the authority\'s space repo. Requires auth as the space authority, implemented by PDS.',
+        'input' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'space',
+            ),
+            'properties' => 
+            array (
+              'space' => 
+              array (
+                'type' => 'string',
+                'format' => 'space-ref',
+              ),
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'SpaceNotFound',
+          ),
+          1 => 
+          array (
+            'name' => 'NotAuthorized',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.exportSpaceMeta' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.exportSpaceMeta',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'query',
+        'description' => 'Export a space\'s state, such as its policy and member list, as a STAR file for account migration. Requires auth as the space authority, implemented by PDS.',
+        'parameters' => 
+        array (
+          'type' => 'params',
+          'required' => 
+          array (
+            0 => 'space',
+          ),
+          'properties' => 
+          array (
+            'space' => 
+            array (
+              'type' => 'string',
+              'format' => 'space-ref',
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/vnd.dasl.star',
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'SpaceNotFound',
+          ),
+          1 => 
+          array (
+            'name' => 'NotAuthorized',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.getBlob' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.getBlob',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'query',
+        'description' => 'Get a blob referenced by a record in a space repo. Returns the full blob as originally uploaded. Requires auth as the repo\'s account or with a space credential; implemented by PDS.',
+        'parameters' => 
+        array (
+          'type' => 'params',
+          'required' => 
+          array (
+            0 => 'space',
+            1 => 'repo',
+            2 => 'cid',
+          ),
+          'properties' => 
+          array (
+            'space' => 
+            array (
+              'type' => 'string',
+              'format' => 'space-ref',
+            ),
+            'repo' => 
+            array (
+              'type' => 'string',
+              'format' => 'did',
+            ),
+            'cid' => 
+            array (
+              'type' => 'string',
+              'format' => 'cid',
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => '*/*',
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'BlobNotFound',
+          ),
+          1 => 
+          array (
+            'name' => 'SpaceNotFound',
+          ),
+          2 => 
+          array (
+            'name' => 'RepoNotFound',
+          ),
+          3 => 
+          array (
+            'name' => 'RepoTakendown',
+          ),
+          4 => 
+          array (
+            'name' => 'RepoSuspended',
+          ),
+          5 => 
+          array (
+            'name' => 'RepoDeactivated',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.getDelegationToken' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.getDelegationToken',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'query',
+        'description' => 'Get a delegation token for a space, to exchange with the space host for a space credential. Requires auth, implemented by PDS.',
+        'parameters' => 
+        array (
+          'type' => 'params',
+          'required' => 
+          array (
+            0 => 'space',
+          ),
+          'properties' => 
+          array (
+            'space' => 
+            array (
+              'type' => 'string',
+              'format' => 'space-ref',
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'token',
+            ),
+            'properties' => 
+            array (
+              'token' => 
+              array (
+                'type' => 'string',
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.getLatestCommit' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.getLatestCommit',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'query',
+        'description' => 'Get the current commit of a space repo. Responses are authenticated with a MAC. Requires auth as the repo\'s account or with a space credential; implemented by PDS.',
+        'parameters' => 
+        array (
+          'type' => 'params',
+          'required' => 
+          array (
+            0 => 'space',
+            1 => 'repo',
+          ),
+          'properties' => 
+          array (
+            'space' => 
+            array (
+              'type' => 'string',
+              'format' => 'space-ref',
+            ),
+            'repo' => 
+            array (
+              'type' => 'string',
+              'format' => 'did',
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'properties' => 
+            array (
+              'commit' => 
+              array (
+                'type' => 'ref',
+                'ref' => 'lex:com.atproto.space.defs#commit',
+              ),
+            ),
+            'required' => 
+            array (
+              0 => 'commit',
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'InvalidSpaceMac',
+            'description' => 'The MAC requested in the Accept-Signature header is missing or invalid.',
+          ),
+          1 => 
+          array (
+            'name' => 'SpaceNotFound',
+          ),
+          2 => 
+          array (
+            'name' => 'RepoNotFound',
+          ),
+          3 => 
+          array (
+            'name' => 'RepoTakendown',
+          ),
+          4 => 
+          array (
+            'name' => 'RepoSuspended',
+          ),
+          5 => 
+          array (
+            'name' => 'RepoDeactivated',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.getRecord' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.getRecord',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'query',
+        'description' => 'Get a single record from a space repo. Responses are authenticated with a MAC. Requires auth as the repo\'s account or with a space credential; implemented by PDS.',
+        'parameters' => 
+        array (
+          'type' => 'params',
+          'required' => 
+          array (
+            0 => 'space',
+            1 => 'repo',
+            2 => 'collection',
+            3 => 'rkey',
+          ),
+          'properties' => 
+          array (
+            'space' => 
+            array (
+              'type' => 'string',
+              'format' => 'space-ref',
+            ),
+            'repo' => 
+            array (
+              'type' => 'string',
+              'format' => 'did',
+            ),
+            'collection' => 
+            array (
+              'type' => 'string',
+              'format' => 'nsid',
+            ),
+            'rkey' => 
+            array (
+              'type' => 'string',
+              'format' => 'record-key',
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'uri',
+              1 => 'cid',
+              2 => 'value',
+            ),
+            'properties' => 
+            array (
+              'uri' => 
+              array (
+                'type' => 'string',
+                'format' => 'at-uri',
+              ),
+              'cid' => 
+              array (
+                'type' => 'string',
+                'format' => 'cid',
+              ),
+              'value' => 
+              array (
+                'type' => 'unknown',
+              ),
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'InvalidSpaceMac',
+            'description' => 'The MAC requested in the Accept-Signature header is missing or invalid.',
+          ),
+          1 => 
+          array (
+            'name' => 'RecordNotFound',
+          ),
+          2 => 
+          array (
+            'name' => 'SpaceNotFound',
+          ),
+          3 => 
+          array (
+            'name' => 'RepoNotFound',
+          ),
+          4 => 
+          array (
+            'name' => 'RepoTakendown',
+          ),
+          5 => 
+          array (
+            'name' => 'RepoSuspended',
+          ),
+          6 => 
+          array (
+            'name' => 'RepoDeactivated',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.getRepo' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.getRepo',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'query',
+        'description' => 'Download a space repo as a STAR file. Responses are authenticated with a MAC. Requires auth as the repo\'s account or with a space credential; implemented by PDS.',
+        'parameters' => 
+        array (
+          'type' => 'params',
+          'required' => 
+          array (
+            0 => 'space',
+            1 => 'repo',
+          ),
+          'properties' => 
+          array (
+            'space' => 
+            array (
+              'type' => 'string',
+              'format' => 'space-ref',
+            ),
+            'repo' => 
+            array (
+              'type' => 'string',
+              'format' => 'did',
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/vnd.dasl.star',
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'InvalidSpaceMac',
+            'description' => 'The MAC requested in the Accept-Signature header is missing or invalid.',
+          ),
+          1 => 
+          array (
+            'name' => 'SpaceNotFound',
+          ),
+          2 => 
+          array (
+            'name' => 'RepoNotFound',
+          ),
+          3 => 
+          array (
+            'name' => 'RepoTakendown',
+          ),
+          4 => 
+          array (
+            'name' => 'RepoSuspended',
+          ),
+          5 => 
+          array (
+            'name' => 'RepoDeactivated',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.getSpace' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.getSpace',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'query',
+        'description' => 'Get a space and its policy. Requires auth as the space authority, implemented by PDS.',
+        'parameters' => 
+        array (
+          'type' => 'params',
+          'required' => 
+          array (
+            0 => 'space',
+          ),
+          'properties' => 
+          array (
+            'space' => 
+            array (
+              'type' => 'string',
+              'format' => 'space-ref',
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'space',
+              1 => 'policy',
+            ),
+            'properties' => 
+            array (
+              'space' => 
+              array (
+                'type' => 'string',
+                'format' => 'space-ref',
+              ),
+              'policy' => 
+              array (
+                'type' => 'union',
+                'description' => 'PDSes must support all of the listed policies. Other space hosts may support only some of them, and any host may support policies beyond those listed.',
+                'refs' => 
+                array (
+                  0 => 'lex:com.atproto.personalspace.policy',
+                  1 => 'lex:com.atproto.memberspace.policy',
+                  2 => 'lex:com.atproto.managedspace.policy',
+                ),
+              ),
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'SpaceNotFound',
+          ),
+          1 => 
+          array (
+            'name' => 'NotAuthorized',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.importRepo' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.importRepo',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'procedure',
+        'description' => 'Import the authenticated account\'s space repo from a STAR file, for account migration. If the account is the space\'s authority, the space must first be imported with importSpaceMeta. Requires auth, implemented by PDS.',
+        'input' => 
+        array (
+          'encoding' => 'application/vnd.dasl.star',
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'SpaceNotFound',
+            'description' => 'The account is the space\'s authority, and the space has not been imported yet.',
+          ),
+          1 => 
+          array (
+            'name' => 'InvalidRepoFile',
+            'description' => 'The STAR file is malformed or fails verification.',
+          ),
+          2 => 
+          array (
+            'name' => 'RepoMismatch',
+            'description' => 'The repo in the STAR file does not belong to the authenticated account.',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.importSpaceMeta' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.importSpaceMeta',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'procedure',
+        'description' => 'Import a space\'s state from an archive produced by exportSpaceMeta, for account migration. Must be called before importing the authority\'s space repo with importRepo. Requires auth as the space authority, implemented by PDS.',
+        'input' => 
+        array (
+          'encoding' => 'application/vnd.dasl.star',
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'NotAuthorized',
+          ),
+          1 => 
+          array (
+            'name' => 'UnsupportedPolicy',
+          ),
+          2 => 
+          array (
+            'name' => 'InvalidSpaceMeta',
+            'description' => 'The STAR file is malformed or fails verification.',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.listBlobs' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.listBlobs',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'query',
+        'description' => 'List blob CIDs referenced by records in a space repo. Requires auth as the repo\'s account or with a space credential; implemented by PDS.',
+        'parameters' => 
+        array (
+          'type' => 'params',
+          'required' => 
+          array (
+            0 => 'space',
+            1 => 'repo',
+          ),
+          'properties' => 
+          array (
+            'space' => 
+            array (
+              'type' => 'string',
+              'format' => 'space-ref',
+            ),
+            'repo' => 
+            array (
+              'type' => 'string',
+              'format' => 'did',
+            ),
+            'limit' => 
+            array (
+              'type' => 'integer',
+              'minimum' => 1,
+              'maximum' => 1000,
+              'default' => 500,
+            ),
+            'cursor' => 
+            array (
+              'type' => 'string',
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'cids',
+            ),
+            'properties' => 
+            array (
+              'cursor' => 
+              array (
+                'type' => 'string',
+              ),
+              'cids' => 
+              array (
+                'type' => 'array',
+                'items' => 
+                array (
+                  'type' => 'string',
+                  'format' => 'cid',
+                ),
+              ),
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'SpaceNotFound',
+          ),
+          1 => 
+          array (
+            'name' => 'RepoNotFound',
+          ),
+          2 => 
+          array (
+            'name' => 'RepoTakendown',
+          ),
+          3 => 
+          array (
+            'name' => 'RepoSuspended',
+          ),
+          4 => 
+          array (
+            'name' => 'RepoDeactivated',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.listRecords' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.listRecords',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'query',
+        'description' => 'List records in a space repo, optionally filtered by collection. Requires auth as the repo\'s account or with a space credential; implemented by PDS.',
+        'parameters' => 
+        array (
+          'type' => 'params',
+          'required' => 
+          array (
+            0 => 'space',
+            1 => 'repo',
+          ),
+          'properties' => 
+          array (
+            'space' => 
+            array (
+              'type' => 'string',
+              'format' => 'space-ref',
+            ),
+            'repo' => 
+            array (
+              'type' => 'string',
+              'format' => 'did',
+            ),
+            'collection' => 
+            array (
+              'type' => 'string',
+              'format' => 'nsid',
+              'description' => 'If omitted, lists records across all collections.',
+            ),
+            'limit' => 
+            array (
+              'type' => 'integer',
+              'minimum' => 1,
+              'maximum' => 1000,
+              'default' => 50,
+            ),
+            'cursor' => 
+            array (
+              'type' => 'string',
+            ),
+            'excludeValues' => 
+            array (
+              'type' => 'boolean',
+              'default' => false,
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'records',
+            ),
+            'properties' => 
+            array (
+              'cursor' => 
+              array (
+                'type' => 'string',
+              ),
+              'records' => 
+              array (
+                'type' => 'array',
+                'items' => 
+                array (
+                  'type' => 'ref',
+                  'ref' => 'lex:com.atproto.space.listRecords#record',
+                ),
+              ),
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'SpaceNotFound',
+          ),
+          1 => 
+          array (
+            'name' => 'RepoNotFound',
+          ),
+          2 => 
+          array (
+            'name' => 'RepoTakendown',
+          ),
+          3 => 
+          array (
+            'name' => 'RepoSuspended',
+          ),
+          4 => 
+          array (
+            'name' => 'RepoDeactivated',
+          ),
+          5 => 
+          array (
+            'name' => 'InvalidCursor',
+          ),
+        ),
+      ),
+      'record' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'collection',
+          1 => 'rkey',
+          2 => 'cid',
+        ),
+        'properties' => 
+        array (
+          'collection' => 
+          array (
+            'type' => 'string',
+            'format' => 'nsid',
+          ),
+          'rkey' => 
+          array (
+            'type' => 'string',
+            'format' => 'record-key',
+          ),
+          'cid' => 
+          array (
+            'type' => 'string',
+            'format' => 'cid',
+          ),
+          'value' => 
+          array (
+            'type' => 'unknown',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.listRepoOps' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.listRepoOps',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'query',
+        'description' => 'List operations on a space repo after a given revision. Used for incremental sync. Hosts may truncate the log, so use getRepo for a full sync. Responses are authenticated with a MAC. Requires auth as the repo\'s account or with a space credential; implemented by PDS.',
+        'parameters' => 
+        array (
+          'type' => 'params',
+          'required' => 
+          array (
+            0 => 'space',
+            1 => 'repo',
+          ),
+          'properties' => 
+          array (
+            'space' => 
+            array (
+              'type' => 'string',
+              'format' => 'space-ref',
+            ),
+            'repo' => 
+            array (
+              'type' => 'string',
+              'format' => 'did',
+            ),
+            'since' => 
+            array (
+              'type' => 'string',
+              'format' => 'tid',
+            ),
+            'limit' => 
+            array (
+              'type' => 'integer',
+              'minimum' => 1,
+              'maximum' => 1000,
+              'default' => 100,
+            ),
+            'cursor' => 
+            array (
+              'type' => 'string',
+            ),
+            'excludeValues' => 
+            array (
+              'type' => 'boolean',
+              'default' => false,
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'ops',
+              1 => 'commit',
+            ),
+            'properties' => 
+            array (
+              'ops' => 
+              array (
+                'type' => 'array',
+                'items' => 
+                array (
+                  'type' => 'ref',
+                  'ref' => 'lex:com.atproto.space.listRepoOps#opEntry',
+                ),
+              ),
+              'commit' => 
+              array (
+                'type' => 'ref',
+                'ref' => 'lex:com.atproto.space.defs#commit',
+                'description' => 'The repo\'s current commit. A syncer compares it against its own set hash once it has applied the last page, which has no cursor.',
+              ),
+              'cursor' => 
+              array (
+                'type' => 'string',
+              ),
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'InvalidSpaceMac',
+            'description' => 'The MAC requested in the Accept-Signature header is missing or invalid.',
+          ),
+          1 => 
+          array (
+            'name' => 'SpaceNotFound',
+          ),
+          2 => 
+          array (
+            'name' => 'RepoNotFound',
+          ),
+          3 => 
+          array (
+            'name' => 'RepoTakendown',
+          ),
+          4 => 
+          array (
+            'name' => 'RepoSuspended',
+          ),
+          5 => 
+          array (
+            'name' => 'RepoDeactivated',
+          ),
+          6 => 
+          array (
+            'name' => 'InvalidCursor',
+          ),
+        ),
+      ),
+      'opEntry' => 
+      array (
+        'type' => 'object',
+        'description' => 'Operations that share a rev were applied in the same commit.',
+        'required' => 
+        array (
+          0 => 'rev',
+          1 => 'collection',
+          2 => 'rkey',
+          3 => 'cid',
+          4 => 'prev',
+        ),
+        'nullable' => 
+        array (
+          0 => 'cid',
+          1 => 'prev',
+        ),
+        'properties' => 
+        array (
+          'rev' => 
+          array (
+            'type' => 'string',
+            'format' => 'tid',
+          ),
+          'collection' => 
+          array (
+            'type' => 'string',
+            'format' => 'nsid',
+          ),
+          'rkey' => 
+          array (
+            'type' => 'string',
+            'format' => 'record-key',
+          ),
+          'cid' => 
+          array (
+            'type' => 'string',
+            'format' => 'cid',
+            'description' => 'CID of the record after the operation. Null for deletes.',
+          ),
+          'prev' => 
+          array (
+            'type' => 'string',
+            'format' => 'cid',
+            'description' => 'CID of the record before the operation. Null for creates.',
+          ),
+          'value' => 
+          array (
+            'type' => 'unknown',
+            'description' => 'Omitted for deletes, if excludeValues is set, or if the record has since changed.',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.listSpaces' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.listSpaces',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'query',
+        'description' => 'List spaces that the authenticated account has written to or is the authority for. Requires auth, implemented by PDS.',
+        'parameters' => 
+        array (
+          'type' => 'params',
+          'properties' => 
+          array (
+            'spaceDid' => 
+            array (
+              'type' => 'string',
+              'format' => 'did',
+              'description' => 'Filter to spaces with this DID as their authority.',
+            ),
+            'spaceType' => 
+            array (
+              'type' => 'string',
+              'format' => 'nsid',
+            ),
+            'limit' => 
+            array (
+              'type' => 'integer',
+              'minimum' => 1,
+              'maximum' => 100,
+              'default' => 50,
+            ),
+            'cursor' => 
+            array (
+              'type' => 'string',
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'spaces',
+            ),
+            'properties' => 
+            array (
+              'cursor' => 
+              array (
+                'type' => 'string',
+              ),
+              'spaces' => 
+              array (
+                'type' => 'array',
+                'items' => 
+                array (
+                  'type' => 'ref',
+                  'ref' => 'lex:com.atproto.space.listSpaces#spaceView',
+                ),
+              ),
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'InvalidCursor',
+          ),
+        ),
+      ),
+      'spaceView' => 
+      array (
+        'type' => 'object',
+        'required' => 
+        array (
+          0 => 'space',
+        ),
+        'properties' => 
+        array (
+          'space' => 
+          array (
+            'type' => 'string',
+            'format' => 'space-ref',
+          ),
+          'repoRev' => 
+          array (
+            'type' => 'string',
+            'format' => 'tid',
+            'description' => 'The current revision of the account\'s repo in the space, if it has one.',
+          ),
+          'data' => 
+          array (
+            'type' => 'bytes',
+            'description' => 'The current commit data of the account\'s repo in the space, if it has one.',
+          ),
+          'spaceRev' => 
+          array (
+            'type' => 'string',
+            'format' => 'tid',
+            'description' => 'The current revision of the space. Only included if the account is the space\'s authority.',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.listWriters' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.listWriters',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'query',
+        'description' => 'List the repos in a space\'s writer set, with the latest known state of each: its current revision, or its removal from the writer set. Requires a space credential, implemented by the space host.',
+        'parameters' => 
+        array (
+          'type' => 'params',
+          'required' => 
+          array (
+            0 => 'space',
+          ),
+          'properties' => 
+          array (
+            'space' => 
+            array (
+              'type' => 'string',
+              'format' => 'space-ref',
+            ),
+            'limit' => 
+            array (
+              'type' => 'integer',
+              'minimum' => 1,
+              'maximum' => 1000,
+              'default' => 100,
+            ),
+            'cursor' => 
+            array (
+              'type' => 'string',
+              'description' => 'Return repos updated after this space revision. Removed repos may be garbage collected after 72 hrs, so a syncer whose last seen space revision is older should list the whole writer set instead.',
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'repos',
+            ),
+            'properties' => 
+            array (
+              'repos' => 
+              array (
+                'type' => 'array',
+                'items' => 
+                array (
+                  'type' => 'union',
+                  'refs' => 
+                  array (
+                    0 => 'lex:com.atproto.space.defs#repoWrite',
+                    1 => 'lex:com.atproto.space.defs#repoRemoved',
+                  ),
+                ),
+                'description' => 'The latest update to each repo, ordered by spaceRev, ascending. prevSpaceRev is not set.',
+              ),
+              'cursor' => 
+              array (
+                'type' => 'string',
+              ),
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'SpaceNotFound',
+          ),
+          1 => 
+          array (
+            'name' => 'RepoTakendown',
+            'description' => 'The space authority has been taken down.',
+          ),
+          2 => 
+          array (
+            'name' => 'RepoDeactivated',
+            'description' => 'The space authority has been deactivated.',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.notifyCredentialsRevoked' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.notifyCredentialsRevoked',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'procedure',
+        'description' => 'Notify a repo host that space credentials have been revoked. Sent by the space host. Requires service auth, implemented by PDS.',
+        'input' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'space',
+              1 => 'credentials',
+            ),
+            'properties' => 
+            array (
+              'space' => 
+              array (
+                'type' => 'string',
+                'format' => 'space-ref',
+              ),
+              'credentials' => 
+              array (
+                'type' => 'array',
+                'minLength' => 1,
+                'maxLength' => 100,
+                'description' => 'The IDs (jti) of the revoked credentials.',
+                'items' => 
+                array (
+                  'type' => 'string',
+                  'minLength' => 1,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.notifyRepoUpdate' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.notifyRepoUpdate',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'procedure',
+        'description' => 'Notify the space host that a space repo has been updated. Sent by repo hosts, with service auth.',
+        'input' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'space',
+              1 => 'repo',
+              2 => 'repoRev',
+              3 => 'data',
+            ),
+            'properties' => 
+            array (
+              'space' => 
+              array (
+                'type' => 'string',
+                'format' => 'space-ref',
+              ),
+              'repo' => 
+              array (
+                'type' => 'string',
+                'format' => 'did',
+              ),
+              'repoRev' => 
+              array (
+                'type' => 'string',
+                'format' => 'tid',
+              ),
+              'data' => 
+              array (
+                'type' => 'bytes',
+                'description' => 'SHA-256 digest of the repo\'s LtHash state.',
+              ),
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'SpaceNotFound',
+          ),
+          1 => 
+          array (
+            'name' => 'FutureRev',
+            'description' => 'The repo revision is too far in the future.',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.notifySpaceUpdate' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.notifySpaceUpdate',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'procedure',
+        'description' => 'Notify a syncing service of an update to a space. Sent by the space host to the notification endpoint registered through authorizeSpaceSync.',
+        'input' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'space',
+              1 => 'token',
+              2 => 'update',
+            ),
+            'properties' => 
+            array (
+              'space' => 
+              array (
+                'type' => 'string',
+                'format' => 'space-ref',
+              ),
+              'token' => 
+              array (
+                'type' => 'string',
+                'maxLength' => 512,
+                'description' => 'The token the endpoint was registered with.',
+              ),
+              'update' => 
+              array (
+                'type' => 'union',
+                'refs' => 
+                array (
+                  0 => 'lex:com.atproto.space.defs#repoWrite',
+                  1 => 'lex:com.atproto.space.defs#repoRemoved',
+                  2 => 'lex:com.atproto.space.notifySpaceUpdate#spaceDeleted',
+                  3 => 'lex:com.atproto.space.notifySpaceUpdate#registrationExpired',
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      'spaceDeleted' => 
+      array (
+        'type' => 'object',
+        'description' => 'The space has been deleted. Confirm with authorizeSpaceSync before dropping its data.',
+        'properties' => 
+        array (
+        ),
+      ),
+      'registrationExpired' => 
+      array (
+        'type' => 'object',
+        'description' => 'The endpoint\'s registration has expired. Sent in place of the first update after expiry. Call authorizeSpaceSync to keep receiving notifications.',
+        'required' => 
+        array (
+          0 => 'spaceRev',
+        ),
+        'properties' => 
+        array (
+          'spaceRev' => 
+          array (
+            'type' => 'string',
+            'format' => 'tid',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.policy' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.policy',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'record',
+        'description' => 'A published copy of a space\'s policy. Only authoritative in the space authority\'s repo.',
+        'key' => 'literal:self',
+        'record' => 
+        array (
+          'type' => 'object',
+          'required' => 
+          array (
+            0 => 'policy',
+          ),
+          'properties' => 
+          array (
+            'policy' => 
+            array (
+              'type' => 'union',
+              'description' => 'PDSes must support all of the listed policies. Other space hosts may support only some of them, and any host may support policies beyond those listed.',
+              'refs' => 
+              array (
+                0 => 'lex:com.atproto.personalspace.policy',
+                1 => 'lex:com.atproto.memberspace.policy',
+                2 => 'lex:com.atproto.managedspace.policy',
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.putRecord' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.putRecord',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'procedure',
+        'description' => 'Write a record in a space repo, creating or updating it as needed. Requires auth, implemented by PDS.',
+        'input' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'space',
+              1 => 'repo',
+              2 => 'collection',
+              3 => 'rkey',
+              4 => 'record',
+            ),
+            'properties' => 
+            array (
+              'space' => 
+              array (
+                'type' => 'string',
+                'format' => 'space-ref',
+              ),
+              'repo' => 
+              array (
+                'type' => 'string',
+                'format' => 'did',
+              ),
+              'collection' => 
+              array (
+                'type' => 'string',
+                'format' => 'nsid',
+              ),
+              'rkey' => 
+              array (
+                'type' => 'string',
+                'format' => 'record-key',
+              ),
+              'validate' => 
+              array (
+                'type' => 'boolean',
+                'description' => 'Can be set to \'false\' to skip Lexicon schema validation of record data, \'true\' to require it, or leave unset to validate only for known Lexicons.',
+              ),
+              'record' => 
+              array (
+                'type' => 'unknown',
+              ),
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'uri',
+              1 => 'cid',
+            ),
+            'properties' => 
+            array (
+              'uri' => 
+              array (
+                'type' => 'string',
+                'format' => 'at-uri',
+              ),
+              'cid' => 
+              array (
+                'type' => 'string',
+                'format' => 'cid',
+              ),
+              'validationStatus' => 
+              array (
+                'type' => 'string',
+                'knownValues' => 
+                array (
+                  0 => 'valid',
+                  1 => 'unknown',
+                ),
+              ),
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'SpaceNotFound',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.removeWriter' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.removeWriter',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'procedure',
+        'description' => 'Remove an account from a space\'s writer set, as returned by listWriters. The removal is sent to registered syncers. The account is added back if it makes another authorized write to the space. Does nothing if the account is not in the writer set. Requires auth as the space authority, implemented by PDS.',
+        'input' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'space',
+              1 => 'repo',
+            ),
+            'properties' => 
+            array (
+              'space' => 
+              array (
+                'type' => 'string',
+                'format' => 'space-ref',
+              ),
+              'repo' => 
+              array (
+                'type' => 'string',
+                'format' => 'did',
+              ),
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'SpaceNotFound',
+          ),
+          1 => 
+          array (
+            'name' => 'NotAuthorized',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'com.atproto.space.updateSpace' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'com.atproto.space.updateSpace',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'procedure',
+        'description' => 'Replace the policy of a space. Changing to a different policy type discards state held by the previous policy, such as a member list. Requires auth as the space authority, implemented by PDS.',
+        'input' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'space',
+              1 => 'policy',
+            ),
+            'properties' => 
+            array (
+              'space' => 
+              array (
+                'type' => 'string',
+                'format' => 'space-ref',
+              ),
+              'policy' => 
+              array (
+                'type' => 'union',
+                'description' => 'PDSes must support all of the listed policies. Other space hosts may support only some of them, and any host may support policies beyond those listed.',
+                'refs' => 
+                array (
+                  0 => 'lex:com.atproto.personalspace.policy',
+                  1 => 'lex:com.atproto.memberspace.policy',
+                  2 => 'lex:com.atproto.managedspace.policy',
+                ),
+              ),
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'SpaceNotFound',
+          ),
+          1 => 
+          array (
+            'name' => 'NotAuthorized',
+          ),
+          2 => 
+          array (
+            'name' => 'UnsupportedPolicy',
           ),
         ),
       ),
@@ -25964,6 +28958,12 @@ return array (
             'type' => 'string',
             'format' => 'datetime',
           ),
+          'editedAt' => 
+          array (
+            'type' => 'string',
+            'format' => 'datetime',
+            'description' => 'Present if the record has been edited. Timestamp when the current version of the record was indexed. indexedAt is unchanged by edits.',
+          ),
         ),
       ),
       'viewNotFound' => 
@@ -26312,6 +29312,12 @@ return array (
           array (
             'type' => 'string',
             'format' => 'datetime',
+          ),
+          'editedAt' => 
+          array (
+            'type' => 'string',
+            'format' => 'datetime',
+            'description' => 'Present if the post has been edited. Timestamp when the version of the post in this view was indexed. indexedAt is unchanged by edits.',
           ),
           'viewer' => 
           array (
@@ -27938,6 +30944,74 @@ return array (
               array (
                 'type' => 'ref',
                 'ref' => 'lex:app.bsky.feed.defs#threadgateView',
+              ),
+            ),
+          ),
+        ),
+        'errors' => 
+        array (
+          0 => 
+          array (
+            'name' => 'NotFound',
+          ),
+        ),
+      ),
+    ),
+  ),
+  'app.bsky.feed.getPostVersions' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'app.bsky.feed.getPostVersions',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'query',
+        'description' => 'Get the version history of a post. Only versions the AppView accepted as valid edits are included.',
+        'parameters' => 
+        array (
+          'type' => 'params',
+          'required' => 
+          array (
+            0 => 'uri',
+          ),
+          'properties' => 
+          array (
+            'uri' => 
+            array (
+              'type' => 'string',
+              'format' => 'at-uri',
+              'description' => 'Reference (AT-URI) of post record',
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'uri',
+              1 => 'versions',
+            ),
+            'properties' => 
+            array (
+              'uri' => 
+              array (
+                'type' => 'string',
+                'format' => 'at-uri',
+              ),
+              'versions' => 
+              array (
+                'type' => 'array',
+                'description' => 'Versions of the post, newest first. Includes the current version, so an unedited post has a single entry. Each view describes the version at its CID: counts and viewer state are scoped to that CID, editedAt is when that version was indexed (absent on the original), and indexedAt is the original post\'s.',
+                'items' => 
+                array (
+                  'type' => 'ref',
+                  'ref' => 'lex:app.bsky.feed.defs#postView',
+                ),
               ),
             ),
           ),
