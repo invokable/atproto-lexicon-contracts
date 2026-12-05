@@ -1,0 +1,15 @@
+name: composer update
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 0 * * 5' #UTC
+
+jobs:
+  composer:
+    uses: kawax/composer-workflow/.github/workflows/update.yml@6ff5e07c74260b6574f565da4fbd8381aab9ed25 # v1
+    secrets:
+      token: ${{ secrets.ACTION_TOKEN }}
+    with:
+      php: latest
+      composer-path: ./command
