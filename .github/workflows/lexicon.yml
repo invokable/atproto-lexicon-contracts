@@ -1,6 +1,7 @@
 name: lexicon update
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - 'main'
@@ -24,14 +25,19 @@ jobs:
           coverage: none
       - name: submodule update
         run: git submodule update --remote
+
       - name: Install Composer dependencies
         run: composer install -q
         working-directory: ./command
       - name: lexicon update
         run: composer run lexicon
         working-directory: ./command
+
+      - name: Install Dependencies for lint
+        run: composer install -q
       - name: Run Pint
         run: vendor/bin/pint
+
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
