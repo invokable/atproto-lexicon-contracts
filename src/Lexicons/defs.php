@@ -10481,6 +10481,12 @@ return array (
               2 => 'lex:tools.ozone.inbox.defs#standingRef',
             ),
           ),
+          'suspensionDurationHours' => 
+          array (
+            'type' => 'integer',
+            'minimum' => 1,
+            'description' => 'Original duration of an account suspension, when available.',
+          ),
           'createdAt' => 
           array (
             'type' => 'string',
@@ -10663,6 +10669,26 @@ return array (
               1 => 'denied',
             ),
             'description' => 'Decision on a resolved appeal.',
+          ),
+          'appealedAction' => 
+          array (
+            'type' => 'string',
+            'knownValues' => 
+            array (
+              0 => 'takedown',
+              1 => 'label',
+            ),
+            'description' => 'The action linked when the appeal was filed, when known.',
+          ),
+          'resolutionAction' => 
+          array (
+            'type' => 'string',
+            'knownValues' => 
+            array (
+              0 => 'takedownReversed',
+              1 => 'labelRemoved',
+            ),
+            'description' => 'The corrective action linked to an approved appeal, when known.',
           ),
           'appealableUntil' => 
           array (
