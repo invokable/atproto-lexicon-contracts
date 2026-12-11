@@ -10481,6 +10481,12 @@ return array (
               2 => 'lex:tools.ozone.inbox.defs#standingRef',
             ),
           ),
+          'suspensionDurationHours' => 
+          array (
+            'type' => 'integer',
+            'minimum' => 1,
+            'description' => 'Original duration of an account suspension, when available.',
+          ),
           'createdAt' => 
           array (
             'type' => 'string',
@@ -10663,6 +10669,26 @@ return array (
               1 => 'denied',
             ),
             'description' => 'Decision on a resolved appeal.',
+          ),
+          'appealedAction' => 
+          array (
+            'type' => 'string',
+            'knownValues' => 
+            array (
+              0 => 'takedown',
+              1 => 'label',
+            ),
+            'description' => 'The action linked when the appeal was filed, when known.',
+          ),
+          'resolutionAction' => 
+          array (
+            'type' => 'string',
+            'knownValues' => 
+            array (
+              0 => 'takedownReversed',
+              1 => 'labelRemoved',
+            ),
+            'description' => 'The corrective action linked to an approved appeal, when known.',
           ),
           'appealableUntil' => 
           array (
@@ -22649,6 +22675,114 @@ return array (
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    ),
+  ),
+  'app.bsky.unspecced.getAtmosphereApps' => 
+  array (
+    'lexicon' => 1,
+    'id' => 'app.bsky.unspecced.getAtmosphereApps',
+    'defs' => 
+    array (
+      'main' => 
+      array (
+        'type' => 'query',
+        'description' => 'Get curated Atmosphere apps. Authentication is optional; authenticated requests include viewer-specific profile state and known followers.',
+        'parameters' => 
+        array (
+          'type' => 'params',
+          'properties' => 
+          array (
+            'category' => 
+            array (
+              'type' => 'string',
+              'maxLength' => 100,
+              'knownValues' => 
+              array (
+                0 => 'featured',
+              ),
+              'description' => 'Use \'featured\' to return up to 10 featured apps in curated order. Other values match the app card\'s category exactly. Omit to return all apps.',
+            ),
+          ),
+        ),
+        'output' => 
+        array (
+          'encoding' => 'application/json',
+          'schema' => 
+          array (
+            'type' => 'object',
+            'required' => 
+            array (
+              0 => 'apps',
+            ),
+            'properties' => 
+            array (
+              'apps' => 
+              array (
+                'type' => 'array',
+                'maxLength' => 100,
+                'items' => 
+                array (
+                  'type' => 'ref',
+                  'ref' => 'lex:app.bsky.unspecced.getAtmosphereApps#appCard',
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      'appCard' => 
+      array (
+        'type' => 'object',
+        'properties' => 
+        array (
+          'id' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 4096,
+          ),
+          'title' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 4096,
+          ),
+          'description' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 4096,
+          ),
+          'logo' => 
+          array (
+            'type' => 'string',
+            'format' => 'uri',
+            'maxLength' => 4096,
+            'description' => 'The app\'s logo, using its account avatar when available.',
+          ),
+          'banner' => 
+          array (
+            'type' => 'string',
+            'format' => 'uri',
+            'maxLength' => 4096,
+            'description' => 'The app\'s banner, using its account banner when available.',
+          ),
+          'url' => 
+          array (
+            'type' => 'string',
+            'format' => 'uri',
+            'maxLength' => 4096,
+          ),
+          'category' => 
+          array (
+            'type' => 'string',
+            'maxLength' => 100,
+          ),
+          'profile' => 
+          array (
+            'type' => 'ref',
+            'ref' => 'lex:app.bsky.actor.defs#profileViewDetailed',
+            'description' => 'The app\'s optional Bluesky account profile. Omitted when no profile is configured or the profile is unavailable.',
           ),
         ),
       ),
@@ -37196,110 +37330,6 @@ return array (
       ),
     ),
   ),
-  'app.bsky.unspecced.getAtmosphereApps' => 
-  array (
-    'lexicon' => 1,
-    'id' => 'app.bsky.unspecced.getAtmosphereApps',
-    'defs' => 
-    array (
-      'main' => 
-      array (
-        'type' => 'query',
-        'description' => 'Get curated Atmosphere apps. Authentication is optional; authenticated requests include viewer-specific profile state and known followers.',
-        'parameters' => 
-        array (
-          'type' => 'params',
-          'properties' => 
-          array (
-            'category' => 
-            array (
-              'type' => 'string',
-              'maxLength' => 100,
-              'description' => 'Only return apps with this category (exact match). Omit to return all apps.',
-            ),
-          ),
-        ),
-        'output' => 
-        array (
-          'encoding' => 'application/json',
-          'schema' => 
-          array (
-            'type' => 'object',
-            'required' => 
-            array (
-              0 => 'apps',
-            ),
-            'properties' => 
-            array (
-              'apps' => 
-              array (
-                'type' => 'array',
-                'maxLength' => 100,
-                'items' => 
-                array (
-                  'type' => 'ref',
-                  'ref' => 'lex:app.bsky.unspecced.getAtmosphereApps#appCard',
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-      'appCard' => 
-      array (
-        'type' => 'object',
-        'properties' => 
-        array (
-          'id' => 
-          array (
-            'type' => 'string',
-            'maxLength' => 4096,
-          ),
-          'title' => 
-          array (
-            'type' => 'string',
-            'maxLength' => 4096,
-          ),
-          'description' => 
-          array (
-            'type' => 'string',
-            'maxLength' => 4096,
-          ),
-          'logo' => 
-          array (
-            'type' => 'string',
-            'format' => 'uri',
-            'maxLength' => 4096,
-            'description' => 'The app\'s logo, using its account avatar when available.',
-          ),
-          'banner' => 
-          array (
-            'type' => 'string',
-            'format' => 'uri',
-            'maxLength' => 4096,
-            'description' => 'The app\'s banner, using its account banner when available.',
-          ),
-          'url' => 
-          array (
-            'type' => 'string',
-            'format' => 'uri',
-            'maxLength' => 4096,
-          ),
-          'category' => 
-          array (
-            'type' => 'string',
-            'maxLength' => 100,
-          ),
-          'profile' => 
-          array (
-            'type' => 'ref',
-            'ref' => 'lex:app.bsky.actor.defs#profileViewDetailed',
-            'description' => 'The app\'s optional Bluesky account profile. Omitted when no profile is configured or the profile is unavailable.',
-          ),
-        ),
-      ),
-    ),
-  ),
   'app.bsky.unspecced.getAtmosphereExploreArticleRecommendations' => 
   array (
     'lexicon' => 1,
@@ -37780,388 +37810,6 @@ return array (
             'type' => 'ref',
             'ref' => 'lex:app.bsky.actor.defs#profileViewDetailed',
             'description' => 'The app\'s optional Bluesky account profile. Omitted when no profile is configured or the profile is unavailable.',
-          ),
-        ),
-      ),
-    ),
-  ),
-  'app.bsky.unspecced.getAtmosphereTimeline' => 
-  array (
-    'lexicon' => 1,
-    'id' => 'app.bsky.unspecced.getAtmosphereTimeline',
-    'defs' => 
-    array (
-      'main' => 
-      array (
-        'type' => 'query',
-        'description' => 'Get the authenticated viewer\'s Atmosphere activity timeline. Groups contain visible activities from the returned page.',
-        'parameters' => 
-        array (
-          'type' => 'params',
-          'properties' => 
-          array (
-            'cursor' => 
-            array (
-              'type' => 'string',
-            ),
-          ),
-        ),
-        'output' => 
-        array (
-          'encoding' => 'application/json',
-          'schema' => 
-          array (
-            'type' => 'object',
-            'required' => 
-            array (
-              0 => 'feed',
-            ),
-            'properties' => 
-            array (
-              'cursor' => 
-              array (
-                'type' => 'string',
-              ),
-              'feed' => 
-              array (
-                'type' => 'array',
-                'items' => 
-                array (
-                  'type' => 'union',
-                  'refs' => 
-                  array (
-                    0 => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityItem',
-                    1 => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityActorGroup',
-                    2 => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activitySubjectGroup',
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-      'activityRecord' => 
-      array (
-        'type' => 'object',
-        'required' => 
-        array (
-          0 => 'uri',
-          1 => 'cid',
-          2 => 'indexedAt',
-        ),
-        'properties' => 
-        array (
-          'uri' => 
-          array (
-            'type' => 'string',
-            'format' => 'at-uri',
-          ),
-          'cid' => 
-          array (
-            'type' => 'string',
-            'format' => 'cid',
-          ),
-          'indexedAt' => 
-          array (
-            'type' => 'string',
-            'format' => 'datetime',
-          ),
-        ),
-      ),
-      'viewerState' => 
-      array (
-        'type' => 'object',
-        'required' => 
-        array (
-          0 => 'subscribed',
-        ),
-        'properties' => 
-        array (
-          'subscribed' => 
-          array (
-            'type' => 'boolean',
-          ),
-        ),
-      ),
-      'activityItem' => 
-      array (
-        'type' => 'object',
-        'required' => 
-        array (
-          0 => 'record',
-          1 => 'collection',
-          2 => 'viewerState',
-        ),
-        'properties' => 
-        array (
-          'record' => 
-          array (
-            'type' => 'ref',
-            'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityRecord',
-          ),
-          'collection' => 
-          array (
-            'type' => 'string',
-            'format' => 'nsid',
-          ),
-          'viewerState' => 
-          array (
-            'type' => 'ref',
-            'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimeline#viewerState',
-          ),
-          'relatedActivity' => 
-          array (
-            'type' => 'array',
-            'description' => 'Collection-specific activity references targeting this item\'s record. Article creations with related activity remain standalone; only the parent item\'s view is hydrated.',
-            'items' => 
-            array (
-              'type' => 'ref',
-              'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityRelatedGroup',
-            ),
-          ),
-          'bskyPostRef' => 
-          array (
-            'type' => 'ref',
-            'ref' => 'lex:com.atproto.repo.strongRef',
-            'description' => 'The Bluesky post associated with the rendered article or livestream, as declared by its author. The referenced post may not be available.',
-          ),
-          'viewBskyPost' => 
-          array (
-            'type' => 'ref',
-            'ref' => 'lex:app.bsky.feed.defs#postView',
-            'description' => 'The hydrated Bluesky post associated with the rendered article or livestream, as declared by its author. Omitted when the post is unavailable to the viewer.',
-          ),
-          'view' => 
-          array (
-            'type' => 'union',
-            'refs' => 
-            array (
-              0 => 'lex:app.bsky.embed.external#viewArticle',
-              1 => 'lex:app.bsky.embed.external#viewArticlePublication',
-              2 => 'lex:app.bsky.embed.external#viewGallery',
-              3 => 'lex:app.bsky.embed.external#viewLivestream',
-              4 => 'lex:app.bsky.feed.defs#postView',
-            ),
-          ),
-        ),
-      ),
-      'activityActorGroup' => 
-      array (
-        'type' => 'object',
-        'description' => 'Activities by one actor in one collection, positioned at the newest group item. Only the newest item is hydrated. Article creations with related activity remain standalone.',
-        'required' => 
-        array (
-          0 => 'id',
-          1 => 'collection',
-          2 => 'indexedAt',
-          3 => 'actor',
-          4 => 'item',
-          5 => 'uris',
-        ),
-        'properties' => 
-        array (
-          'id' => 
-          array (
-            'type' => 'string',
-          ),
-          'collection' => 
-          array (
-            'type' => 'string',
-            'format' => 'nsid',
-          ),
-          'indexedAt' => 
-          array (
-            'type' => 'string',
-            'format' => 'datetime',
-          ),
-          'actor' => 
-          array (
-            'type' => 'string',
-            'format' => 'did',
-          ),
-          'item' => 
-          array (
-            'type' => 'ref',
-            'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityItem',
-          ),
-          'uris' => 
-          array (
-            'type' => 'array',
-            'description' => 'All visible group item URIs, including the hydrated item, in newest-first timeline order.',
-            'minLength' => 2,
-            'items' => 
-            array (
-              'type' => 'string',
-              'format' => 'at-uri',
-            ),
-          ),
-        ),
-      ),
-      'activitySubject' => 
-      array (
-        'type' => 'object',
-        'description' => 'The shared target of grouped activities, not an activity itself.',
-        'required' => 
-        array (
-          0 => 'uri',
-          1 => 'viewerState',
-          2 => 'view',
-        ),
-        'properties' => 
-        array (
-          'uri' => 
-          array (
-            'type' => 'string',
-            'format' => 'at-uri',
-          ),
-          'viewerState' => 
-          array (
-            'type' => 'ref',
-            'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimeline#viewerState',
-          ),
-          'bskyPostRef' => 
-          array (
-            'type' => 'ref',
-            'ref' => 'lex:com.atproto.repo.strongRef',
-            'description' => 'The author\'s declared Bluesky post for the target. The post may be unavailable.',
-          ),
-          'viewBskyPost' => 
-          array (
-            'type' => 'ref',
-            'ref' => 'lex:app.bsky.feed.defs#postView',
-            'description' => 'The hydrated Bluesky post declared by the target\'s author. Omitted when the post is unavailable to the viewer.',
-          ),
-          'view' => 
-          array (
-            'type' => 'union',
-            'refs' => 
-            array (
-              0 => 'lex:app.bsky.embed.external#viewArticle',
-              1 => 'lex:app.bsky.embed.external#viewArticlePublication',
-              2 => 'lex:app.bsky.embed.external#viewGallery',
-            ),
-          ),
-        ),
-      ),
-      'activityGroupItem' => 
-      array (
-        'type' => 'object',
-        'description' => 'An unhydrated group item. Its actor DID is the authority of its record URI.',
-        'required' => 
-        array (
-          0 => 'record',
-          1 => 'collection',
-        ),
-        'properties' => 
-        array (
-          'record' => 
-          array (
-            'type' => 'ref',
-            'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityRecord',
-          ),
-          'collection' => 
-          array (
-            'type' => 'string',
-            'format' => 'nsid',
-          ),
-        ),
-      ),
-      'activityRelatedGroup' => 
-      array (
-        'type' => 'object',
-        'description' => 'Visible activities in one collection targeting the parent item\'s record, without a time window. Contains references and profiles only, not a shared subject or hydrated action views. Buckets follow newest-first first appearance.',
-        'required' => 
-        array (
-          0 => 'collection',
-          1 => 'activities',
-          2 => 'actors',
-        ),
-        'properties' => 
-        array (
-          'collection' => 
-          array (
-            'type' => 'string',
-            'format' => 'nsid',
-          ),
-          'activities' => 
-          array (
-            'type' => 'array',
-            'description' => 'Visible activity references in newest-first timeline order. Every activity has the bucket\'s collection.',
-            'minLength' => 1,
-            'items' => 
-            array (
-              'type' => 'ref',
-              'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityGroupItem',
-            ),
-          ),
-          'actors' => 
-          array (
-            'type' => 'array',
-            'description' => 'Unique actors in first-appearance order among the bucket\'s activities.',
-            'minLength' => 1,
-            'items' => 
-            array (
-              'type' => 'ref',
-              'ref' => 'lex:app.bsky.actor.defs#profileViewBasic',
-            ),
-          ),
-        ),
-      ),
-      'activitySubjectGroup' => 
-      array (
-        'type' => 'object',
-        'description' => 'Activities in one collection sharing a target, by at least two distinct actors, positioned at the newest group item. Article recommendations and shares group separately across the returned page without a time window. Article creations are not subject-group items. Publication subscriptions and gallery favorites retain age-based grouping windows.',
-        'required' => 
-        array (
-          0 => 'id',
-          1 => 'collection',
-          2 => 'indexedAt',
-          3 => 'subject',
-          4 => 'activities',
-          5 => 'actors',
-        ),
-        'properties' => 
-        array (
-          'id' => 
-          array (
-            'type' => 'string',
-          ),
-          'collection' => 
-          array (
-            'type' => 'string',
-            'format' => 'nsid',
-          ),
-          'indexedAt' => 
-          array (
-            'type' => 'string',
-            'format' => 'datetime',
-          ),
-          'subject' => 
-          array (
-            'type' => 'ref',
-            'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activitySubject',
-          ),
-          'activities' => 
-          array (
-            'type' => 'array',
-            'description' => 'Visible group items in newest-first timeline order. Every activity has the group\'s collection.',
-            'minLength' => 2,
-            'items' => 
-            array (
-              'type' => 'ref',
-              'ref' => 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityGroupItem',
-            ),
-          ),
-          'actors' => 
-          array (
-            'type' => 'array',
-            'description' => 'Unique actors in first-appearance order among group items. At least two distinct actors are required.',
-            'minLength' => 2,
-            'items' => 
-            array (
-              'type' => 'ref',
-              'ref' => 'lex:app.bsky.actor.defs#profileViewBasic',
-            ),
           ),
         ),
       ),
