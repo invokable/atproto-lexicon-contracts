@@ -194,7 +194,7 @@ interface Moderation
      * @link https://docs.bsky.app/docs/api/tools-ozone-moderation-schedule-action
      */
     #[Post, NSID(self::scheduleAction)]
-    public function scheduleAction(#[Union(['#takedown'])] array $action, #[Format('did')] array $subjects, #[Format('did')] string $createdBy, #[Ref('tools.ozone.moderation.scheduleAction#schedulingConfig')] array $scheduling, #[Ref('tools.ozone.moderation.defs#modTool')] ?array $modTool = null);
+    public function scheduleAction(#[Union(['#takedown'])] array $action, #[Format('did')] array $subjects, #[Format('did')] string $createdBy, #[Ref('tools.ozone.moderation.scheduleAction#schedulingConfig')] array $scheduling, #[Ref('tools.ozone.moderation.defs#modTool')] ?array $modTool = null, #[Ref('tools.ozone.moderation.emitEvent#reportAction')] ?array $reportAction = null);
 
     /**
      * Find repositories based on a search term.
