@@ -56,7 +56,7 @@ interface Inbox
     /**
      * tools.ozone.inbox.claimPushNotifications.
      *
-     * @return array{processed: int, expired: int, suppressed: int, notifications: array{id: int, leaseToken: string, recipientDid: string, reason: string, category: string, target: array, createdAt: string}[]}
+     * @return array{processed: int, expired: int, suppressed: int, notifications: array{id: int, leaseToken: string, recipientDid: string, reason: string, category: string, target: array, suspensionDurationHours: int, createdAt: string}[]}
      *
      * @link https://docs.bsky.app/docs/api/tools-ozone-inbox-claim-push-notifications
      */

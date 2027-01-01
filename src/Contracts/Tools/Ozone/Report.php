@@ -18,6 +18,7 @@ use Revolution\AtProto\Lexicon\Attributes\Union;
 interface Report
 {
     public const assignModerator = 'tools.ozone.report.assignModerator';
+    public const closeReport = 'tools.ozone.report.closeReport';
     public const closeReports = 'tools.ozone.report.closeReports';
     public const createActivity = 'tools.ozone.report.createActivity';
     public const getAssignments = 'tools.ozone.report.getAssignments';
@@ -43,6 +44,16 @@ interface Report
      */
     #[Post, NSID(self::assignModerator)]
     public function assignModerator(int $reportId, ?int $queueId = null, #[Format('did')] ?string $did = null, ?bool $isPermanent = null);
+
+    /**
+     * Close a report as actioned with provided `actionEventId` or no-action if it is omitted.
+     *
+     * @return array{closed: bool}
+     *
+     * @link https://docs.bsky.app/docs/api/tools-ozone-report-close-report
+     */
+    #[Post, NSID(self::closeReport)]
+    public function closeReport(int $reportId, ?int $actionEventId = null, ?bool $overrideActiveReview = null, ?string $internalNote = null, ?bool $isAutomated = null, mixed $meta = null);
 
     /**
      * Close eligible reports on a subject matching the given criteria, optionally linking an existing moderation action. Assigned, escalated, and actively assigned reports are excluded unless explicitly targeted by reportId. Reports whose current status does not permit a transition to closed are skipped silently.
